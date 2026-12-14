@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Учёт магазина</title>
+<meta name="claude:search" content="Мобильная программа учёта для небольшого магазина, похожая на упрощённую 1С: касса, приход товара по штрихкоду через камеру телефона, остатки, сроки годности, долги покупателей и поставщикам, возвраты, расходы, списание, инвентаризация и отчёты по выручке, прибыли и движению товаров. Светло-серый интерфейс с оранжевыми акцентами и нижним меню, рассчитан на телефон и работу без интернета.">
+<meta name="theme-color" content="#ff4f00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Магазин">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#e9eaec;--card:#fff;--ink:#111214;--mut:#5f646b;--line:#d6d8dc;--acc:#ff4f00;--ok:#11804a;--bad:#cf2a1d;--warn:#b36b00}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141517;--card:#1e2024;--ink:#f0f1f2;--mut:#9ba1a9;--line:#2e3136;--ok:#3fcf86;--bad:#ff6b5e;--warn:#f2b13c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141517;--card:#1e2024;--ink:#f0f1f2;--mut:#9ba1a9;--line:#2e3136;--ok:#3fcf86;--bad:#ff6b5e;--warn:#f2b13c}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:680px;margin:0 auto;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:30px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+header small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{padding:0 16px 16px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:none;padding:8px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--mut);min-height:58px;position:relative;cursor:pointer}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=true]{color:var(--acc);font-weight:600}
+.badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);color:#fff;font-size:11px;border-radius:9px;padding:0 5px;line-height:17px;font-weight:600}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:0 0 12px}
+.row{display:flex;align-items:center;gap:10px}.row>input{flex:1;width:auto}.row>.btn{flex:none}.grow{flex:1}
+.btn{border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 16px;font-weight:600;background:var(--card);cursor:pointer}
+.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.d{color:var(--bad)}.btn.w{width:100%}.btn.mt{margin-top:8px}
+.ib{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none;cursor:pointer;padding:0}
+.ib svg{width:22px;height:22px}.ib.p{background:var(--acc);border-color:var(--acc);color:#fff}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.list{background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.it{display:flex;align-items:center;gap:10px;padding:12px 14px;border:0;border-bottom:1px solid var(--line);width:100%;text-align:left;background:none;cursor:pointer}
+div.it{cursor:default}.it:last-child{border-bottom:0}
+.nm{font-weight:600;overflow-wrap:anywhere}.sub{font-size:13px;color:var(--mut)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;min-height:40px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-bottom:12px}
+.quick button{min-height:60px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:6px 8px;font-weight:600;font-size:14px;line-height:1.15;cursor:pointer}
+.quick button span{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:3px}
+.sec{font-size:13px;color:var(--mut);font-weight:600;margin:16px 2px 8px}
+.qty{display:flex;align-items:center;gap:6px;flex:none}
+.qty button{min-width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer;padding:0 6px}
+.qty button.v{font-size:15px;font-weight:600}
+.big{font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.paybar .big{font-size:26px;white-space:nowrap}
+.paybar{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgb(0 0 0/.14);margin-top:12px;z-index:3}
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpi div{background:var(--card);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:21px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.br{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+.br .lb{width:40%;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br .tr{flex:1;height:10px;background:var(--bg);border-radius:5px;overflow:hidden}
+.br .tr i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--bg);white-space:nowrap;flex:none}
+.tag.bad{background:var(--bad);color:#fff}.tag.warn{background:var(--warn);color:#fff}
+.empty{text-align:center;color:var(--mut);padding:26px 16px}
+.void{opacity:.5}.void .nm{text-decoration:line-through}
+.made{text-align:center;color:var(--mut);font-size:12px;margin:22px 0 4px;opacity:.8}
+.note{background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.lines{display:grid;gap:6px;font-size:15px}.lines div{display:flex;justify-content:space-between;gap:10px}.lines b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lines .tot{border-top:1px solid var(--line);padding-top:8px;margin-top:2px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:12px;color:var(--mut);font-weight:600}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+.mv{font-size:13px}.mv th,.mv td{padding:7px 3px}.mv td:first-child{font-weight:600;overflow-wrap:anywhere}.mv td{white-space:nowrap}.mv td:first-child{white-space:normal}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}.stack td{display:flow-root;border:0;padding:2px 0 2px 8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:first-child{padding-left:0;font-weight:600}.stack td:first-child::before{display:none}}
+.label{background:#fff;color:#000;border-radius:12px;padding:16px;text-align:center;margin:10px 0}
+.label .ln{font-weight:600;font-size:18px}.label .lp{font-size:34px;font-weight:700;margin:4px 0}.label svg{width:100%;max-width:300px;height:auto}
+#sh{position:fixed;inset:0;z-index:20;display:none}#sh.on{display:block}
+#sh .bg{position:absolute;inset:0;background:rgb(0 0 0/.45)}
+#shp{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom));max-width:680px;margin:0 auto}
+#shp h2{font-size:22px;line-height:1.15;margin:8px 0 6px}
+.shx{position:sticky;top:0;float:right;width:40px;height:40px;margin:2px -4px 0 8px;z-index:2;background:var(--card)}.shx svg{width:18px;height:18px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 6px}
+#sc{position:fixed;inset:0;z-index:30;background:#000;display:none;flex-direction:column;color:#fff}#sc.on{display:flex}
+#scV{flex:1;width:100%;object-fit:cover;min-height:0;background:#000}
+#sc .fr{position:absolute;left:8%;right:8%;top:28%;height:24%;border:3px solid var(--acc);border-radius:14px;box-shadow:0 0 0 999px rgb(0 0 0/.35);pointer-events:none}
+#sc .tb{position:absolute;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top)) 14px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+#sc .tb .ib{background:rgb(0 0 0/.5);border-color:#555;color:#fff}
+#sc .bt{padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:#111;display:grid;gap:10px}
+#sc input{background:#222;border-color:#3a3a3a;color:#fff}
+#scMsg{font-size:14px;color:#ddd}#scLast{font-weight:600;color:#ffb38f;min-height:1.2em}
+#sc .btn{background:#222;border-color:#3a3a3a;color:#fff}#sc .btn.p{background:var(--acc);border-color:var(--acc)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;font-size:15px;text-align:center}
+#toast.on{opacity:1}
+@media print{body>*:not(#sh){display:none!important}#sh .bg,.grab,.shx,#shp .btn,#shp h2,#shp .sub{display:none!important}#shp{position:static;max-height:none;background:#fff;padding:0}.label{border:1px solid #000}}
+</style>
+<div class="app">
+<header><button id="back" class="ib" data-a="back" hidden aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="grow"><small id="shop" translate="no">Мой магазин</small><h1 id="title">Касса</h1></div></header>
+<main id="main"><p class="empty">Загрузка…</p></main>
+</div>
+<nav id="nav" aria-label="Разделы"></nav>
+<div id="sh"><div class="bg" data-a="close"></div><div id="shp" role="dialog" aria-modal="true"></div></div>
+<div id="sc" role="dialog" aria-label="Сканер штрихкода">
+<video id="scV" playsinline muted></video><div class="fr"></div>
+<div class="tb"><span>Сканер</span><button class="ib" data-a="scClose" aria-label="Закрыть сканер"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="bt"><div id="scMsg"></div><div id="scLast"></div>
+<div class="row"><input id="scIn" inputmode="numeric" placeholder="Или введите цифры штрихкода" enterkeyhint="go"><button class="btn p" data-a="scOk">Ок</button></div>
+<label class="btn w" for="scF" style="display:grid;place-items:center;margin:0;color:#fff;font-size:16px">Сфотографировать штрихкод</label><input id="scF" type="file" accept="image/*" capture="environment" hidden>
+</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+/* ================= утилиты ================= */
+const $=s=>document.querySelector(s);
+const N=s=>`<span translate="no">${esc(s)}</span>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.').replace(/\s/g,''));return isFinite(n)?n:0};
+const r2=n=>Math.round(n*100)/100, r3=n=>Math.round(n*1000)/1000, r4=n=>Math.round(n*1e4)/1e4;
+const money=n=>(Math.abs(r2(n))<0.005?0:r2(n)).toLocaleString('ru-RU',{maximumFractionDigits:2})+' смн';
+const qf=(n,u)=>(Math.abs(r3(n))<0.0005?0:r3(n)).toLocaleString('ru-RU',{maximumFractionDigits:3})+' '+(u||'шт');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const dayStr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>dayStr(new Date());
+const parseDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const daysLeft=s=>Math.round((parseDay(s)-parseDay(today()))/864e5);
+const fdate=s=>{const d=parseDay(s);return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`};
+const ftime=t=>{const d=new Date(t);return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const I={cart:'<path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M14 8v8M17 8v8"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const UNITS=['шт','кг','л','м','уп'];
+const TL={sale:'Продажа',ret:'Возврат от покупателя',in:'Приход',spay:'Оплата поставщику',pay:'Оплата долга',debt:'Долг вручную',wo:'Списание',adj:'Корректировка',exp:'Расход'};
+const PL={cash:'наличные',card:'карта / перевод',debt:'в долг'};
+const EXPC=['Аренда','Свет, газ, вода','Зарплата','Транспорт','Налоги','Хозтовары','Другое'];
+const chips=(act,list,cur)=>`<div class="chips" role="group">${list.map(([k,l])=>`<button class="chip" data-a="${act}" data-id="${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`;
+const setChips=(act,k)=>document.querySelectorAll(`[data-a=${act}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===k));
+
+/* ================= хранение ================= */
+const blank=()=>({v:2,shop:'Мой магазин',products:[],batches:[],ops:[],customers:[],suppliers:[],seq:1,draft:{sup:'',lines:[]},cart:[],inv:null,lastBk:0,demo:false,pin:'',wiped:false,lang:''});
+let S=blank(),db=null,saveT,storeOk=true,otherTab=false;
+function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open('shop-uchet',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function load(){
+  let v=null;
+  try{db=await idbOpen();v=await new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){db=null}
+  if(!v)try{const t=localStorage.getItem('shop-uchet');if(t)v=JSON.parse(t)}catch(e){}
+  if(v){S=Object.assign(blank(),v,{v:v.v||1});migrate()}
+}
+function save(){clearTimeout(saveT);saveT=setTimeout(flush,120)}
+function flush(){clearTimeout(saveT);
+  if(db){try{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(S,'state');tx.onerror=tx.onabort=()=>lsSave();tx.oncomplete=()=>{if(!storeOk){storeOk=true;render()}};snapshot(tx);return}catch(e){}}
+  lsSave()}
+function lsSave(){try{localStorage.setItem('shop-uchet',JSON.stringify(S));if(!storeOk){storeOk=true;render()}}catch(e){if(storeOk){storeOk=false;render()}toast('Не удалось сохранить данные')}}
+/* автокопии: одна на каждый день работы, хранятся последние 7 */
+let snapDay='';
+function snapshot(tx){const d=today();if(snapDay===d)return;snapDay=d;try{const st=tx.objectStore('kv');st.put(JSON.parse(JSON.stringify(S)),'snap-'+d);
+  const k=st.getAllKeys();k.onsuccess=()=>{const ks=k.result.filter(x=>String(x).startsWith('snap-')).sort();ks.slice(0,Math.max(0,ks.length-7)).forEach(x=>st.delete(x))}}catch(e){}}
+function snapList(){return new Promise(r=>{if(!db)return r([]);try{const q=db.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=()=>r(q.result.filter(x=>String(x).startsWith('snap-')).sort().reverse());q.onerror=()=>r([])}catch(e){r([])}})}
+function snapGet(k){return new Promise(r=>{try{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+window.addEventListener('pagehide',flush);
+function migrate(){
+  for(const k of ['products','batches','ops','customers','suppliers','cart'])if(!Array.isArray(S[k]))S[k]=[];
+  if(!S.draft||!Array.isArray(S.draft.lines))S.draft={sup:'',lines:[]};
+  if(S.v<2){
+    for(const p of S.products){p.def=0;const s=bsum(p.id),q=num(p.qty);if(q<s)p.def=r3(s-q);else if(q>s)S.batches.push({id:uid(),pid:p.id,qty:r3(q-s),q0:r3(q-s),exp:'',buy:p.buy||0,t:Date.now()})}
+    for(const o of S.ops)if(o.type==='in'){if(o.paid==null)o.paid=o.total;if(o.sup&&!o.supId)o.supId=supByName(o.sup,true).id}
+    S.v=2}
+  S.products=S.products.filter(p=>p&&p.id);for(const p of S.products){p.name=String(p.name??'Без названия');p.barcode=String(p.barcode??'');if(!UNITS.includes(p.unit))p.unit='шт';p.qty=num(p.qty)}
+  S.customers=S.customers.filter(c=>c&&c.id);S.suppliers=S.suppliers.filter(c=>c&&c.id);for(const c of [...S.customers,...S.suppliers])c.name=String(c.name??'');
+  S.batches=S.batches.filter(b=>b&&b.id&&P(b.pid));S.ops=S.ops.filter(o=>o&&o.id&&TL[o.type]);
+  for(const b of S.batches){b.qty=r3(num(b.qty));b.buy=num(b.buy)}
+  for(const o of S.ops){o.total=num(o.total);if(o.items)o.items=o.items.filter(Boolean)}
+  for(const p of S.products){for(const k of ['buy','sell','min'])p[k]=num(p[k]);if(p.def==null||!isFinite(p.def))p.def=0;recalc(p.id)}
+  S.cart=S.cart.filter(c=>!c.pid||P(c.pid));
+}
+
+/* ================= склад ================= */
+const P=id=>id?S.products.find(p=>p.id===id):null;
+const live=()=>S.products.filter(p=>!p.del);
+const byCode=c=>{c=String(c).trim();return c?live().find(p=>p.barcode===c):null};
+const itName=i=>i.name||(P(i.pid)||{}).name||'Удалённый товар';
+const itUnit=i=>i.pid?(P(i.pid)||{}).unit||'шт':'шт';
+function ean(){let c;do{const b='200'+String(S.seq++).padStart(9,'0');let s=0;for(let i=0;i<12;i++)s+=+b[i]*(i%2?3:1);c=b+((10-s%10)%10)}while(byCode(c));return c}
+function bsum(pid){let s=0;for(const b of S.batches)if(b.pid===pid)s+=b.qty;return s}
+function recalc(pid){const p=P(pid);if(p)p.qty=r3(bsum(pid)-(p.def||0))}
+const ek=b=>b.exp||'9999-99-99';
+const fifo=pid=>S.batches.filter(b=>b.pid===pid&&b.qty>0).sort((a,b)=>ek(a)<ek(b)?-1:ek(a)>ek(b)?1:a.t-b.t);
+/* Списывает q со склада по FIFO (сначала то, что раньше испортится). Если товара не хватает — уходит в минус (def). Возвращает партии и себестоимость за единицу. */
+function consume(pid,q,first){const p=P(pid);if(!p||q<=0)return{b:[],cost:0};let left=r3(q),cost=0;const used=[],list=fifo(pid);
+  if(first){const fb=list.find(b=>b.id===first);if(fb){list.splice(list.indexOf(fb),1);list.unshift(fb)}}
+  for(const b of list){if(left<=0)break;const d=r3(Math.min(b.qty,left));b.qty=r3(b.qty-d);left=r3(left-d);cost+=d*b.buy;used.push([b.id,d])}
+  if(left>0){p.def=r3((p.def||0)+left);cost+=left*(p.buy||0);used.push(['def',left])}
+  recalc(pid);return{b:used,cost:r4(cost/q)}}
+/* Новая партия. Сначала гасит «минус», если продавали больше, чем было. */
+function addBatch(pid,q,exp,buy){const p=P(pid);const b={id:uid(),pid,qty:r3(q),q0:r3(q),exp:exp||'',buy:buy||0,t:Date.now()};
+  if(p.def>0){const k=r3(Math.min(p.def,b.qty));p.def=r3(p.def-k);b.qty=r3(b.qty-k)}
+  S.batches.push(b);recalc(pid);return b}
+/* Возвращает товар на склад в те же партии, откуда он ушёл. */
+function restore(pid,q,used){const p=P(pid);if(!p||q<=0)return[];let left=r3(q);const out=[];
+  for(const [bid,d] of used||[]){if(left<=0)break;const k=r3(Math.min(d,left));
+    if(bid==='def'){const m=r3(Math.min(p.def,k));p.def=r3(p.def-m);out.push(['def',m]);if(k>m){const nb=addBatch(pid,k-m,'',p.buy);out.push([nb.id,r3(k-m)])}}
+    else{const b=S.batches.find(x=>x.id===bid);if(b){b.qty=r3(b.qty+k);out.push([b.id,k])}else{const nb=addBatch(pid,k,'',p.buy);out.push([nb.id,k])}}
+    left=r3(left-k)}
+  if(left>0){const nb=addBatch(pid,left,'',p.buy);out.push([nb.id,left])}
+  recalc(pid);return out}
+/* Убирает со склада ранее добавленное (отмена прихода, излишка, возврата). Если уже продано — склад уходит в минус. */
+function unload(pid,q,used){const p=P(pid);if(!p)return;let left=r3(q);
+  for(const [bid,d] of used||[]){if(left<=0)break;const k=r3(Math.min(d,left));
+    if(bid==='def'){p.def=r3(p.def+k);left=r3(left-k);continue}
+    const b=S.batches.find(x=>x.id===bid);const t=b?r3(Math.min(b.qty,k)):0;if(b)b.qty=r3(b.qty-t);left=r3(left-t);if(k>t){p.def=r3(p.def+k-t);left=r3(left-(k-t))}}
+  if(left>0)p.def=r3(p.def+left);recalc(pid)}
+
+/* ================= деньги и долги ================= */
+function custBal(cid){let s=0;for(const o of S.ops){if(o.void||o.cid!==cid)continue;
+  if(o.type==='sale'&&o.pay==='debt')s+=o.total-(o.paid||0);else if(o.type==='debt')s+=o.total;else if(o.type==='pay')s-=o.total;else if(o.type==='ret'&&o.refund==='debt')s-=o.total}return r2(s)}
+function supBal(sid){let s=0;for(const o of S.ops){if(o.void||o.supId!==sid)continue;if(o.type==='in')s+=o.total-(o.paid??o.total);else if(o.type==='spay')s-=o.total}return r2(s)}
+function supByName(name,create){const n=String(name||'').trim();if(!n)return null;let s=S.suppliers.find(x=>!x.del&&x.name.toLowerCase()===n.toLowerCase());if(!s&&create){s={id:uid(),name:n,phone:''};S.suppliers.push(s)}return s}
+function cashFlow(o){/* [наличные, безнал] */
+  switch(o.type){case 'sale':return o.pay==='cash'?[o.total,0]:o.pay==='card'?[0,o.total]:[o.paid||0,0];
+    case 'ret':return o.refund==='cash'?[-o.total,0]:o.refund==='card'?[0,-o.total]:[0,0];
+    case 'pay':return o.pm==='card'?[0,o.total]:[o.total,0];
+    case 'in':{const p=o.paid??o.total;return o.pm==='card'?[0,-p]:[-p,0]}
+    case 'spay':case 'exp':return o.pm==='card'?[0,-o.total]:[-o.total,0];
+    default:return[0,0]}}
+const retOf=sid=>S.ops.filter(o=>o.type==='ret'&&!o.void&&o.src===sid);
+function addOp(o){o.id=uid();o.t=o.t||Date.now();S.ops.push(o);save();return o}
+const cartTotal=()=>r2(S.cart.reduce((s,c)=>s+c.qty*c.price,0));
+const expSoon=()=>S.batches.filter(b=>b.qty>0&&b.exp&&daysLeft(b.exp)<=7&&P(b.pid)&&!P(b.pid).del);
+const lowList=()=>live().filter(p=>p.min>0&&p.qty<=p.min);
+function expTag(e){const d=daysLeft(e);if(d<0)return '<span class="tag bad">Просрочен</span>';if(d===0)return '<span class="tag bad">Сегодня</span>';if(d<=7)return `<span class="tag warn">${d} дн.</span>`;return `<span class="tag">${fdate(e)}</span>`}
+
+/* ================= интерфейс ================= */
+let tab='pos',sub=null,q='';
+const titles={pos:'Касса',in:'Приход',prod:'Товары',debt:'Долги',more:'Ещё',rep:'Отчёты',ops:'История',exp:'Сроки годности',wo:'Списание',inv:'Инвентаризация',exps:'Расходы',set:'Настройки'};
+const V={},ACT={};
+const scr=()=>sub||tab;
+function go(t,s){tab=t;sub=s||null;q='';render();window.scrollTo(0,0)}
+function render(){
+  $('#title').textContent=titles[scr()];$('#shop').textContent=(tg()&&S.shop==='Мой магазин')?'Мағозаи ман':S.shop;$('#back').hidden=!sub;
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.id===tab));
+  const n=expSoon().length+lowList().length,bd=$('#bdg');bd.textContent=n;bd.hidden=!n;
+  let html;try{html=V[scr()]()}catch(e){console.error(e);html=`<div class="card"><div class="nm" style="color:var(--bad)">Этот экран не открылся из-за ошибки.</div><p class="sub">Данные не потеряны. Вернитесь в кассу; если ошибка повторяется, сделайте резервную копию в настройках.</p><button class="btn w" data-a="tab" data-id="pos">В кассу</button></div>`}
+  $('#main').innerHTML=warnBar()+html+'<p class="made" translate="no">made by Vaysiddin · Telegram: VaysRahmatov</p>';
+}
+function warnBar(){let w='';if(!storeOk)w+='<div class="note" style="background:var(--bad)">Телефон не даёт сохранить данные. Не закрывайте программу и сделайте резервную копию: Ещё → Настройки. Возможно, браузер в режиме «инкогнито» или память телефона заполнена.</div>';
+  if(otherTab)w+='<div class="note" style="background:var(--warn)">Программа открыта ещё в одном окне. Закройте лишнее окно, чтобы данные не перезаписались.</div>';return w}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+function sheet(html,mount){$('#shp').innerHTML='<button class="ib shx" data-a="close" aria-label="Закрыть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="grab"></div>'+html;$('#sh').classList.add('on');document.body.style.overflow='hidden';$('#shp').scrollTop=0;if(mount)mount()}
+function closeSheet(){$('#sh').classList.remove('on');document.body.style.overflow=''}
+const sheetOn=()=>$('#sh').classList.contains('on');
+let askRes=null;
+function ask(text,yes,sub2){return new Promise(r=>{askRes=r;sheet(`<h2>${esc(text)}</h2>${sub2?`<p class="sub">${esc(sub2)}</p>`:''}<div class="g2" style="margin-top:16px"><button class="btn" data-a="askN">Нет</button><button class="btn p" data-a="askY">${esc(yes||'Да')}</button></div>`)})}
+ACT.askY=()=>{closeSheet();const r=askRes;askRes=null;r&&r(true)};
+ACT.askN=ACT.close=()=>{closeSheet();const r=askRes;askRes=null;r&&r(false)};
+const focusIn=id=>setTimeout(()=>{const e=$(id);if(e)e.focus()},80);
+
+/* ---------- PIN владельца ---------- */
+let unlockedUntil=0,pinCb=null;
+const isOwner=()=>!S.pin||Date.now()<unlockedUntil;
+function owner(fn){if(isOwner())return fn();pinCb=fn;sheet(`<h2>PIN владельца</h2><p class="sub">Это действие доступно только владельцу.</p><input id="pinIn" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><button class="btn p w" style="margin-top:12px" data-a="pinOk">Открыть</button>`,()=>focusIn('#pinIn'))}
+ACT.pinOk=()=>{if($('#pinIn').value===S.pin){unlockedUntil=Date.now()+15*60e3;closeSheet();const f=pinCb;pinCb=null;f&&f()}else{toast('Неверный PIN');$('#pinIn').value=''}};
+ACT.lock=()=>{unlockedUntil=0;go('more');toast('Режим владельца закрыт')};
+
+/* ---------- поиск и сканирование ---------- */
+const searchRow=(ph,act,extra)=>`<div class="row" style="margin-bottom:10px"><input id="q" data-i="q" placeholder="${ph}" value="${esc(q)}" autocomplete="off" enterkeyhint="go"><button class="ib ${extra?'':'p'}" data-a="${act}" aria-label="Сканировать">${ico('scan')}</button>${extra||''}</div>`;
+function match(s){const l=s.toLowerCase().trim();if(!l)return[];return live().filter(p=>p.name.toLowerCase().includes(l)||(p.barcode||'').includes(l)).slice(0,8)}
+function results(s){if(!s.trim())return'';const m=match(s);
+  return m.length?`<div class="list">${m.map(p=>`<button class="it" data-a="pick" data-id="${p.id}"><div class="grow"><div class="nm">${N(p.name)}</div><div class="sub">${esc(p.barcode||'без штрихкода')}</div></div><div class="num"><div>${money(p.sell)}</div><div class="sub" style="${p.qty<=0?'color:var(--bad)':''}">${qf(p.qty,p.unit)}</div></div></button>`).join('')}</div>`
+  :`<div class="card row"><div class="grow sub">Ничего не найдено</div><button class="btn" data-a="newFromQ">Создать товар</button></div>`}
+function pick(id){q='';const t=scr();if(t==='pos')return addCart(id);render();if(t==='in')lineSheet(id);else if(t==='wo')woSheet(id);else if(t==='inv')invSheet(id);else prodSheet(id)}
+let pending=null;
+function onCode(code){code=String(code).trim();if(!code)return;const p=byCode(code),t=scr();
+  if(p)return pick(p.id);
+  if(t==='wo')return toast('Товар с таким штрихкодом не найден');
+  if(t==='in'||t==='prod')return prodSheet(null,code,t==='prod'?null:x=>pick(x.id));
+  pending=code;sheet(`<h2>Товар не найден</h2><p class="sub">Штрихкода ${esc(code)} ещё нет в базе.</p><button class="btn p w" data-a="mkFromCode">Добавить товар</button><button class="btn w mt" data-a="close">Отмена</button>`)}
+ACT.mkFromCode=()=>prodSheet(null,pending,x=>pick(x.id));
+ACT.pick=id=>pick(id);
+ACT.tab=id=>go(id);
+ACT.sub=id=>(id==='rep'||id==='set')?owner(()=>go('more',id)):go('more',id);
+ACT.back=()=>go('more');
+ACT.scanGo=()=>scan(onCode);
+ACT.newFromQ=()=>{const v=q.trim(),t=scr(),cb=t==='prod'?null:x=>pick(x.id);/^\d{4,}$/.test(v)?prodSheet(null,v,cb):prodSheet(null,'',cb,v)};
+ACT.newProd=()=>prodSheet(null,'',scr()==='prod'?null:x=>pick(x.id));
+
+/* ================= КАССА ================= */
+V.pos=()=>{const cart=S.cart,quick=live().filter(p=>p.fav).slice(0,30);
+  return `${S.fix&&S.fix.type==='sale'?`<div class="note" style="background:var(--ink);color:var(--bg)">Исправление чека от ${ftime(S.fix.t)}. Измените товары и проведите заново. <button class="chip" data-a="fixCancel" style="margin-top:6px">Отменить исправление</button></div>`:''}${S.demo?'<div class="note">Сейчас загружен пример данных. Перед работой сотрите его: Ещё → Настройки.</div>':''}
+  ${searchRow('Штрихкод или название','scanPos')}
+  <div id="res">${results(q)}</div>
+  ${quick.length?`<div class="sec">Быстрые товары</div><div class="quick">${quick.map(p=>`<button data-a="pick" data-id="${p.id}">${N(p.name)}<span>${money(p.sell)}${p.unit!=='шт'?' / '+p.unit:''}</span></button>`).join('')}</div>`:''}
+  <div class="row" style="margin:4px 0 0"><div class="sec grow" style="margin:12px 2px 8px">Чек${cart.length?' · '+cart.length+' поз.':''}</div><button class="chip" data-a="free">+ Товар не из базы</button></div>
+  ${cart.length?`<div class="list">${cart.map((c,i)=>{const p=P(c.pid);const u=p?p.unit:'шт';return `<div class="it"><div class="grow"><div class="nm">${esc(p?p.name:c.name)}</div><div class="sub">${money(c.price)} × ${qf(c.qty,u)} = <b>${money(c.price*c.qty)}</b>${p&&c.qty>p.qty?` · <span style="color:var(--bad)">на складе ${qf(p.qty,u)}</span>`:''}${!p?' · не из базы':''}</div></div><div class="qty"><button data-a="cm" data-id="${i}" aria-label="Меньше">−</button><button class="v" data-a="cq" data-id="${i}" aria-label="Количество и цена">${r3(c.qty)}</button><button data-a="cp" data-id="${i}" aria-label="Больше">+</button></div></div>`}).join('')}</div>
+  <div class="paybar"><div class="row"><div class="grow"><div class="sub">Итого</div><div class="big">${money(cartTotal())}</div></div><button class="btn" data-a="clearCart">Сброс</button><button class="btn p" data-a="pay">Оплата</button></div></div>`
+  :`<div class="empty card">Отсканируйте товар или нажмите на быструю кнопку${live().length?'':'.<br>Сначала добавьте товары в разделе «Товары» или через «Приход».'}</div>`}`};
+function addCart(pid,silent){const p=P(pid);if(!p)return;const w=p.unit==='кг'||p.unit==='л'||p.unit==='м';let i=S.cart.findIndex(x=>x.pid===pid);
+  if(i<0){S.cart.push({pid,qty:1,price:p.sell||0});i=S.cart.length-1}else if(!w)S.cart[i].qty=r3(S.cart[i].qty+1);
+  save();q='';if(tab==='pos'&&!sub)render();
+  if(silent)return;
+  if(!p.sell){toast('У товара нет цены — укажите её');return ACT.cq(i)}
+  if(w)qtySheet(p.name,S.cart[i].qty,p.unit,(v,pr)=>{if(pr!=null)S.cart[i].price=r2(pr);setQty(i,v)},S.cart[i].price)}
+function setQty(i,v){if(!S.cart[i])return;if(v<=0)S.cart.splice(i,1);else S.cart[i].qty=r3(v);save();render()}
+ACT.cm=i=>setQty(+i,r3(S.cart[+i].qty-1));
+ACT.cp=i=>setQty(+i,r3(S.cart[+i].qty+1));
+ACT.cq=i=>{const c=S.cart[+i];const p=P(c.pid);qtySheet(p?p.name:c.name,c.qty,p?p.unit:'шт',(v,pr)=>{if(pr!=null&&pr>=0&&S.cart[+i])S.cart[+i].price=r2(pr);setQty(+i,v)},c.price)};
+ACT.clearCart=async()=>{if(await ask('Очистить чек?','Очистить')){S.cart=[];save();render()}};
+ACT.scanPos=()=>scan(code=>{const p=byCode(code);if(!p){closeScan();onCode(code);return}addCart(p.id,true);return `+ ${p.name} · итого ${money(cartTotal())}`},true);
+ACT.free=()=>sheet(`<h2>Товар не из базы</h2><p class="sub">Для разовой продажи того, чего нет в списке товаров. Остатки не меняются.</p>
+  <label for="frN">Название (необязательно)</label><input id="frN" placeholder="Разное">
+  <div class="g2"><div><label for="frP">Цена</label><input id="frP" inputmode="decimal"></div><div><label for="frQ">Количество</label><input id="frQ" inputmode="decimal" value="1"></div></div>
+  <button class="btn p w" style="margin-top:14px" data-a="freeOk">В чек</button>`,()=>focusIn('#frP'));
+ACT.freeOk=()=>{const pr=num($('#frP').value),qn=num($('#frQ').value)||1;if(pr<=0)return toast('Укажите цену');S.cart.push({pid:null,name:$('#frN').value.trim()||'Разное',qty:r3(qn),price:r2(pr)});save();closeSheet();render()};
+let qtyCb=null;
+function qtySheet(name,val,unit,cb,price){qtyCb=cb;const presets=unit==='шт'||unit==='уп'?[1,2,3,5,10]:[0.25,0.5,1,1.5,2];
+  sheet(`<h2>${N(name)}</h2><label for="qv">Количество, ${unit}</label><input id="qv" inputmode="decimal" value="${r3(val)}">
+  ${chips('qvSet',presets.map(v=>[v,String(v).replace('.',',')]),null)}
+  ${price!=null?`<label for="qp">Цена за ${unit}</label><input id="qp" inputmode="decimal" value="${price||''}" placeholder="0">`:''}
+  <div class="sub" id="qs" style="margin-top:8px"></div>
+  <div class="g2" style="margin-top:14px"><button class="btn d" data-a="qvDel">Убрать</button><button class="btn p" data-a="qvOk">Готово</button></div>`,()=>{updQs();const e=$('#qv');e.focus();e.select()})}
+function updQs(){const e=$('#qs');if(e&&$('#qp'))e.textContent='Сумма: '+money(num($('#qv').value)*num($('#qp').value))}
+ACT.qvSet=v=>{$('#qv').value=v;updQs()};
+ACT.qvOk=()=>{const v=num($('#qv').value),cb=qtyCb,pe=$('#qp'),pr=pe?num(pe.value):null;if(pe&&pr<=0&&v>0)return toast('Укажите цену');closeSheet();cb&&cb(v,pr)};
+ACT.qvDel=()=>{const cb=qtyCb;closeSheet();cb&&cb(0,null)};
+let pm='cash',got=0;const busyM={};const busy=k=>{const n=Date.now();if(n-(busyM[k]||0)<1200)return true;busyM[k]=n;return false};
+ACT.pay=()=>{if(!S.cart.length)return;const z=S.cart.find(c=>c.price<=0);if(z)return toast('У «'+(P(z.pid)?P(z.pid).name:z.name)+'» нет цены');pm=S.fix&&S.fix.type==='sale'?S.fix.pay:'cash';got=0;paySheet()};
+function paySheet(){sheet(`<h2>Оплата</h2><div class="big" style="margin:2px 0 12px">${money(cartTotal())}</div>
+  ${chips('pm',[['cash','Наличные'],['card','Карта / перевод'],['debt','В долг']],pm)}
+  <div id="pmb"></div><button class="btn p w" data-a="doSale" style="margin-top:14px">Провести продажу</button>`,pmBody)}
+ACT.pm=k=>{pm=k;setChips('pm',k);pmBody()};
+function custOptions(sel){const cs=S.customers.filter(c=>!c.del).sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  return cs.length?`<label for="cus">Покупатель</label><select id="cus"><option value="">— выберите —</option>${cs.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${N(c.name)}${custBal(c.id)>0?' (долг '+money(custBal(c.id))+')':''}</option>`).join('')}</select><label for="ncus">или новый покупатель</label>`:'<label for="ncus">Имя покупателя</label>'}
+function pmBody(){const tot=cartTotal(),el=$('#pmb');
+  if(pm==='cash'){const vs=[...new Set([Math.ceil(tot),Math.ceil(tot/5)*5,Math.ceil(tot/10)*10,Math.ceil(tot/50)*50,Math.ceil(tot/100)*100,Math.ceil(tot/200)*200])];
+    el.innerHTML=`<label for="got">Получено от покупателя</label><input id="got" data-i="got" inputmode="decimal" placeholder="${r2(tot)}">${chips('gotSet',vs.map(v=>[v,v]),null)}<div id="chg" class="big" style="font-size:24px"></div>`}
+  else if(pm==='debt')el.innerHTML=`${custOptions(S.fix&&S.fix.type==='sale'?S.fix.cid:'')}<input id="ncus" placeholder="Имя"><label for="ncp">Телефон нового покупателя</label><input id="ncp" type="tel" placeholder="+992"><label for="pd">Оплатил сейчас наличными (если частично)</label><input id="pd" data-i="pd" inputmode="decimal" placeholder="0"><div id="pdl" class="sub" style="margin-top:6px">В долг: ${money(tot)}</div>`;
+  else el.innerHTML='<p class="sub">Оплата картой или переводом через банковское приложение.</p>';
+  updChg()}
+function updChg(){const tot=cartTotal();const g=$('#got');if(g){got=num(g.value);$('#chg').textContent=got?(got>=tot?'Сдача: '+money(got-tot):'Не хватает: '+money(tot-got)):''}
+  const d=$('#pd');if(d)$('#pdl').textContent='В долг: '+money(Math.max(0,tot-num(d.value)))}
+ACT.gotSet=v=>{$('#got').value=v;updChg()};
+ACT.doSale=()=>{if(!S.cart.length||!sheetOn())return;const tot=cartTotal();let cid=null,paid=0;
+  if(pm==='debt'){const nn=$('#ncus').value.trim();if(nn){const c={id:uid(),name:nn,phone:$('#ncp').value.trim()};S.customers.push(c);cid=c.id}else cid=$('#cus')?$('#cus').value:'';
+    if(!cid)return toast('Выберите или впишите покупателя');paid=r2(Math.min(tot,Math.max(0,num($('#pd').value))))}
+  if(pm==='cash'&&got&&got<tot)return toast('Получено меньше суммы чека');
+  const items=S.cart.map(c=>{if(!c.pid)return{pid:null,name:c.name,qty:c.qty,price:c.price,cost:0,b:[]};const r=consume(c.pid,c.qty);return{pid:c.pid,qty:c.qty,price:c.price,cost:r.cost,b:r.b}});
+  const o={type:'sale',items,total:tot,pay:pm};if(pm==='debt'){o.cid=cid;o.paid=paid}
+  if(S.fix&&S.fix.type==='sale'){o.t=S.fix.t;o.fixOf=S.fix.id;S.fix=null}addOp(o);
+  S.cart=[];save();closeSheet();toast('Продажа проведена'+(pm==='cash'&&got>tot?' · сдача '+money(got-tot):''));render()};
+
+/* ================= ПРИХОД ================= */
+V.in=()=>{const d=S.draft;d.lines=d.lines.filter(l=>P(l.pid));const sum=d.lines.reduce((s,l)=>s+l.qty*l.buy,0);
+  const last=S.ops.filter(o=>o.type==='in').slice(-5).reverse();
+  return `${S.fix&&S.fix.type==='in'?`<div class="note" style="background:var(--ink);color:var(--bg)">Исправление прихода от ${ftime(S.fix.t)}. Измените строки и проведите заново. <button class="chip" data-a="fixCancel" style="margin-top:6px">Отменить исправление</button></div>`:''}<label for="sup" style="margin-top:0">Поставщик</label><input id="sup" data-i="sup" list="sups" value="${esc(d.sup)}" placeholder="Название фирмы или имя" autocomplete="off"><datalist id="sups">${S.suppliers.filter(s=>!s.del).map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist>
+  <div style="height:10px"></div>${searchRow('Штрихкод или название','scanGo')}
+  <div id="res">${results(q)}</div>
+  <div class="sec">В приходе${d.lines.length?' · '+d.lines.length+' поз.':''}</div>
+  ${d.lines.length?`<div class="list">${d.lines.map((l,i)=>{const p=P(l.pid);return `<button class="it" data-a="lEdit" data-id="${i}"><div class="grow"><div class="nm">${N(p.name)}</div><div class="sub">${qf(l.qty,p.unit)} × ${money(l.buy)} · продажа ${money(l.sell)}${l.exp?' · годен до '+fdate(l.exp):''}</div></div><div class="num">${money(l.qty*l.buy)}</div></button>`}).join('')}</div>
+  <button class="btn w" data-a="newProd">+ Новый товар</button>
+  <div class="paybar"><div class="row"><div class="grow"><div class="sub">Сумма прихода</div><div class="big">${money(sum)}</div></div><button class="btn" data-a="clearIn">Сброс</button><button class="btn p" data-a="postIn">Провести</button></div></div>`
+  :`<div class="empty card">Сканируйте товары из накладной по одному. Если штрихкода нет в базе, программа предложит создать товар.<br><br><button class="btn" data-a="newProd">+ Новый товар</button></div>`}
+  ${last.length?`<div class="sec">Последние приходы</div><div class="list">${last.map(opRow).join('')}</div>`:''}`};
+let lineIdx=null,linePid=null;
+function lineSheet(pid,idx){const p=P(pid);linePid=pid;lineIdx=idx??null;const l=lineIdx!=null?S.draft.lines[lineIdx]:{qty:'',buy:p.buy||'',sell:p.sell||'',exp:''};
+  sheet(`<h2>${N(p.name)}</h2><div class="sub">${p.barcode?esc(p.barcode)+' · ':''}сейчас на складе ${qf(p.qty,p.unit)}</div>
+  <div class="g2"><div><label for="lQ">Количество, ${p.unit}</label><input id="lQ" inputmode="decimal" value="${l.qty}"></div><div><label for="lE">Годен до</label><input id="lE" type="date" value="${l.exp||''}"></div></div>
+  <div class="g2"><div><label for="lB">Цена закупки за ${p.unit}</label><input id="lB" inputmode="decimal" value="${l.buy}"></div><div><label for="lS">Цена продажи</label><input id="lS" inputmode="decimal" value="${l.sell}"></div></div>
+  <div class="sub" id="lM" style="margin-top:8px"></div>
+  <button class="btn p w" style="margin-top:14px" data-a="lSave">${lineIdx!=null?'Сохранить':'Добавить в приход'}</button>
+  ${lineIdx!=null?'<button class="btn d w mt" data-a="lDel">Убрать из прихода</button>':''}`,()=>{updLine();focusIn('#lQ')})}
+function updLine(){const qn=num($('#lQ').value),b=num($('#lB').value),s=num($('#lS').value);
+  $('#lM').innerHTML=(b&&s?`Наценка <b style="color:${s<b?'var(--bad)':'inherit'}">${Math.round((s-b)/b*100)}%</b> · `:'')+(qn&&b?`Сумма ${money(qn*b)}`:'')}
+ACT.lEdit=i=>lineSheet(S.draft.lines[+i].pid,+i);
+ACT.lSave=()=>{const l={pid:linePid,qty:r3(num($('#lQ').value)),buy:r2(num($('#lB').value)),sell:r2(num($('#lS').value)),exp:$('#lE').value};
+  if(l.qty<=0)return toast('Укажите количество');if(!l.sell)return toast('Укажите цену продажи');
+  if(lineIdx!=null)S.draft.lines[lineIdx]=l;else S.draft.lines.push(l);save();closeSheet();render()};
+ACT.lDel=()=>{S.draft.lines.splice(lineIdx,1);save();closeSheet();render()};
+ACT.clearIn=async()=>{if(await ask('Очистить приход?','Очистить','Товары на склад не попадут.')){S.draft={sup:S.draft.sup,lines:[]};save();render()}};
+let ipm='cash';
+ACT.postIn=()=>{const d=S.draft;if(!d.lines.length)return;const tot=r2(d.lines.reduce((s,l)=>s+l.qty*l.buy,0));const fx=S.fix&&S.fix.type==='in'?S.fix:null;ipm=fx?fx.pm||'cash':'cash';
+  sheet(`<h2>Провести приход</h2><div class="card lines"><div><span>Поставщик</span><b>${esc(d.sup.trim()||'не указан')}</b></div><div><span>Позиций</span><b>${d.lines.length}</b></div><div class="tot"><span>Сумма</span><b>${money(tot)}</b></div></div>
+  <label for="ipd">Оплачено поставщику сейчас</label><input id="ipd" data-i="ipd" inputmode="decimal" value="${fx?Math.min(tot,fx.paid??tot):tot}">
+  ${chips('ipm',[['cash','Наличными'],['card','Картой / переводом']],ipm)}
+  <div id="ipl" class="sub"></div>
+  <button class="btn p w" style="margin-top:12px" data-a="postInOk">Провести</button>`,updIpl)};
+function updIpl(){const e=$('#ipl');if(!e)return;const tot=S.draft.lines.reduce((s,l)=>s+l.qty*l.buy,0),p=num($('#ipd').value);e.textContent=p<tot?'Останется долг поставщику: '+money(tot-p):'Оплачено полностью'}
+ACT.ipm=k=>{ipm=k;setChips('ipm',k)};
+ACT.postInOk=()=>{if(!S.draft.lines.length||!sheetOn())return;const d=S.draft;const tot=r2(d.lines.reduce((s,l)=>s+l.qty*l.buy,0));const paid=r2(Math.min(tot,Math.max(0,num($('#ipd').value))));
+  const sp=supByName(d.sup,true);if(!sp&&paid<tot)return toast('Чтобы записать долг поставщику, укажите поставщика');
+  const items=d.lines.filter(l=>P(l.pid)).map(l=>{const p=P(l.pid);const b=addBatch(l.pid,l.qty,l.exp,l.buy);p.buy=l.buy;p.sell=l.sell;return{pid:l.pid,qty:l.qty,price:l.buy,exp:l.exp,b:[[b.id,l.qty]]}});
+  const o={type:'in',sup:sp?sp.name:'',supId:sp?sp.id:null,items,total:tot,paid,pm:ipm};if(S.fix&&S.fix.type==='in'){o.t=S.fix.t;o.fixOf=S.fix.id;S.fix=null}addOp(o);
+  S.draft={sup:'',lines:[]};save();closeSheet();toast('Приход проведён, остатки обновлены');render()};
+
+/* ================= ТОВАРЫ ================= */
+let pf='all';
+V.prod=()=>{const a=live(),val=a.reduce((s,p)=>s+Math.max(0,p.qty)*p.buy,0);
+  return `${searchRow('Поиск по названию или коду','scanGo',`<button class="ib p" data-a="newProd" aria-label="Новый товар">${ico('plus')}</button>`)}
+  ${chips('pf',[['all','Все'],['low','Заканчиваются'],['zero','Нет в наличии'],['nob','Без штрихкода']],pf)}
+  <div class="sub" style="margin:0 2px 8px">${a.length} товаров${isOwner()?' · склад по закупке '+money(val):''}</div>
+  <div id="plist">${plist()}</div>`};
+function plist(){const l=q.toLowerCase().trim();let a=live().filter(p=>!l||p.name.toLowerCase().includes(l)||(p.barcode||'').includes(l));
+  if(pf==='low')a=a.filter(p=>p.min>0&&p.qty<=p.min);if(pf==='zero')a=a.filter(p=>p.qty<=0);if(pf==='nob')a=a.filter(p=>!p.barcode);
+  a.sort((x,y)=>x.name.localeCompare(y.name,'ru'));
+  if(!a.length)return `<div class="empty card">${live().length?'Нет товаров по этому фильтру':'Товаров пока нет. Нажмите «+», чтобы добавить первый, или проведите приход.<br><br><button class="btn" data-a="demo">Заполнить примером для пробы</button>'}</div>`;
+  return `<div class="list">${a.map(p=>{const low=p.min>0&&p.qty<=p.min;return `<button class="it" data-a="pick" data-id="${p.id}"><div class="grow"><div class="nm">${N(p.name)}</div><div class="sub">${esc(p.barcode||'без штрихкода')} · ${money(p.sell)}${p.unit!=='шт'?' / '+p.unit:''}</div></div><div class="num" style="font-weight:600;color:${p.qty<0?'var(--bad)':p.qty===0?'var(--bad)':low?'var(--warn)':'inherit'}">${qf(p.qty,p.unit)}</div></button>`}).join('')}</div>`}
+ACT.pf=k=>{pf=k;render()};
+function moves(pid,since){const m={in:0,sold:0,wo:0,adj:0};for(const o of S.ops){if(o.void||o.t<since||!o.items)continue;for(const i of o.items){if(i.pid!==pid)continue;
+  if(o.type==='in')m.in+=i.qty;else if(o.type==='sale')m.sold+=i.qty;else if(o.type==='ret')m.sold-=i.qty;else if(o.type==='wo')m.wo+=i.qty;else if(o.type==='adj')m.adj+=i.qty}}
+  for(const k in m)m[k]=r3(m[k]);return m}
+let editId=null,prodCb=null;
+function prodSheet(id,code,then,name){const p=id?P(id):null;editId=id;prodCb=then||null;const start=!p&&scr()==='prod';
+  const bs=p?fifo(id):[];const m=p?moves(id,Date.now()-30*864e5):null;
+  const hist=p?S.ops.filter(o=>o.items&&o.items.some(i=>i.pid===id)).slice(-8).reverse():[];
+  sheet(`<h2>${p?N(p.name):'Новый товар'}</h2>
+  ${p?`<div class="kpi" style="margin-top:8px"><div><span class="sub">Остаток</span><b style="color:${p.qty<0?'var(--bad)':'inherit'}">${qf(p.qty,p.unit)}</b></div><div><span class="sub">Цена продажи</span><b>${money(p.sell)}</b></div></div>
+  <div class="card lines"><div class="sub">За последние 30 дней</div><div><span>Привезли</span><b>${qf(m.in,p.unit)}</b></div><div><span>Продали</span><b>${qf(m.sold,p.unit)}</b></div><div><span>Списали</span><b>${qf(m.wo,p.unit)}</b></div>${m.adj?`<div><span>Инвентаризация</span><b>${m.adj>0?'+':''}${qf(m.adj,p.unit)}</b></div>`:''}</div>
+  ${p.qty<0?'<p class="sub" style="color:var(--bad)">Остаток в минусе: продали больше, чем было оприходовано. Проведите приход или инвентаризацию.</p>':''}`:''}
+  <label for="fN">Название</label><input id="fN" value="${esc(p?p.name:name)}" placeholder="Например, Молоко 1 л">
+  <label for="fB">Штрихкод</label><div class="row"><input id="fB" inputmode="numeric" value="${esc(p?p.barcode:code)}" placeholder="Пусто — товар без штрихкода"><button class="ib" data-a="fScan" aria-label="Сканировать штрихкод">${ico('scan')}</button></div>
+  <button class="btn w mt" data-a="fGen">Создать свой штрихкод для наклейки</button>
+  <div class="g2"><div><label for="fU">Единица</label><select id="fU">${UNITS.map(u=>`<option value="${u}" ${u===(p?p.unit:'шт')?'selected':''}>${u}</option>`).join('')}</select></div><div><label for="fM">Мин. остаток</label><input id="fM" inputmode="decimal" value="${p&&p.min?p.min:''}" placeholder="0 — не следить"></div></div>
+  <div class="g2"><div><label for="fBy">Цена закупки</label><input id="fBy" inputmode="decimal" value="${p&&p.buy?p.buy:''}"></div><div><label for="fS">Цена продажи</label><input id="fS" inputmode="decimal" value="${p&&p.sell?p.sell:''}"></div></div>
+  <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;margin-top:14px"><input type="checkbox" id="fF" style="width:22px;min-height:22px;flex:none" ${(p?p.fav:!code)?'checked':''}> Быстрая кнопка в кассе</label>
+  ${start?`<div class="sec">Если товар уже лежит в магазине</div><div class="g2"><div><label for="fQ">Сейчас на складе</label><input id="fQ" inputmode="decimal" placeholder="0"></div><div><label for="fE">Годен до</label><input id="fE" type="date"></div></div>`:''}
+  <button class="btn p w" style="margin-top:14px" data-a="fSave">Сохранить</button>
+  ${p?`<button class="btn w mt" data-a="label">Ценник со штрихкодом</button><button class="btn w mt" data-a="fixQty">Исправить остаток</button>`:''}
+  ${bs.length?`<div class="sec">Партии на складе</div><div class="list">${bs.map(b=>`<button class="it" data-a="bEdit" data-id="${b.id}"><div class="grow">${qf(b.qty,p.unit)} <span class="sub">· закуп ${money(b.buy)} · ${new Date(b.t).toLocaleDateString('ru-RU')}</span></div>${b.exp?expTag(b.exp):'<span class="sub">без срока</span>'}</button>`).join('')}</div>`:''}
+  ${hist.length?`<div class="sec">Последние операции</div><div class="list">${hist.map(o=>{const i=o.items.find(x=>x.pid===id);const sg=o.type==='sale'||o.type==='wo'||(o.type==='adj'&&i.qty<0)?'−':'+';return `<button class="it${o.void?' void':''}" data-a="op" data-id="${o.id}"><div class="grow"><div class="nm">${TL[o.type]}</div><div class="sub">${ftime(o.t)}</div></div><div class="num">${sg}${qf(Math.abs(i.qty),p.unit)}</div></button>`}).join('')}</div>`:''}
+  ${p?'<button class="btn d w mt" data-a="fDel">Удалить товар</button>':''}`,()=>{if(!p)focusIn('#fN')})}
+ACT.fixQty=()=>invSheet(editId);
+let curB=null;
+ACT.bEdit=id=>{const b=S.batches.find(x=>x.id===id);if(!b)return;curB=id;const p=P(b.pid);
+  sheet(`<h2>Партия: ${N(p.name)}</h2><p class="sub">Можно исправить срок годности и количество в этой партии. Изменение количества запишется как корректировка.</p>
+  <div class="g2"><div><label for="bQ">Количество, ${p.unit}</label><input id="bQ" inputmode="decimal" value="${r3(b.qty)}"></div><div><label for="bE">Годен до</label><input id="bE" type="date" value="${b.exp||''}"></div></div>
+  <label for="bB">Цена закупки</label><input id="bB" inputmode="decimal" value="${b.buy}">
+  <button class="btn p w" style="margin-top:14px" data-a="bSave">Сохранить</button><button class="btn w mt" data-a="bBack">Назад к товару</button>`)};
+ACT.bBack=()=>{const b=S.batches.find(x=>x.id===curB);prodSheet(b.pid)};
+ACT.bSave=()=>{const b=S.batches.find(x=>x.id===curB);const p=P(b.pid);const nq=r3(num($('#bQ').value));if(nq<0)return toast('Количество не может быть отрицательным');
+  b.exp=$('#bE').value;b.buy=r2(num($('#bB').value));const d=r3(nq-b.qty);
+  if(d!==0){b.qty=nq;recalc(p.id);addOp({type:'adj',note:'Правка партии',items:[{pid:p.id,qty:d,cost:b.buy,b:[[b.id,Math.abs(d)]]}],total:r2(d*b.buy)})}
+  save();toast('Партия исправлена');render();prodSheet(p.id)};
+ACT.fGen=()=>{$('#fB').value=ean();save()};
+ACT.fScan=()=>scan(c=>{$('#fB').value=c});
+ACT.fSave=()=>{const name=$('#fN').value.trim();if(!name)return toast('Введите название');const bc=$('#fB').value.trim();
+  const dup=bc&&live().find(x=>x.barcode===bc&&x.id!==editId);if(dup)return toast('Этот штрихкод уже у товара «'+dup.name+'»');
+  const d={name,barcode:bc,unit:$('#fU').value,min:num($('#fM').value),buy:r2(num($('#fBy').value)),sell:r2(num($('#fS').value)),fav:$('#fF').checked};
+  if(!d.sell)return toast('Укажите цену продажи');
+  let p;if(editId){p=P(editId);Object.assign(p,d);S.cart.forEach(c=>{if(c.pid===p.id&&!c.price)c.price=p.sell})}
+  else{p={id:uid(),qty:0,def:0,t:Date.now(),...d};S.products.push(p);const q0=$('#fQ')?r3(num($('#fQ').value)):0;
+    if(q0>0){const b=addBatch(p.id,q0,$('#fE').value,p.buy);addOp({type:'adj',note:'Начальный остаток',items:[{pid:p.id,qty:q0,cost:p.buy,b:[[b.id,q0]]}],total:r2(q0*p.buy)})}}
+  save();closeSheet();toast('Сохранено');const cb=prodCb;prodCb=null;render();if(cb)cb(p)};
+ACT.fDel=()=>owner(async()=>{const p=P(editId);if(!await ask(`Удалить «${p.name}»?`,'Удалить','История продаж сохранится.'))return;p.del=true;S.cart=S.cart.filter(c=>c.pid!==p.id);S.draft.lines=S.draft.lines.filter(l=>l.pid!==p.id);save();render();toast('Товар удалён')});
+/* ценник EAN-13 */
+function eanSvg(code){if(!/^\d{13}$/.test(code))return'';const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+  const R=L.map(x=>x.replace(/./g,c=>c==='0'?'1':'0')),G=R.map(x=>x.split('').reverse().join(''));
+  const PAR=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'][+code[0]];
+  let bits='101';for(let i=1;i<7;i++)bits+=(PAR[i-1]==='L'?L:G)[+code[i]];bits+='01010';for(let i=7;i<13;i++)bits+=R[+code[i]];bits+='101';
+  const guard=i=>i<3||(i>=45&&i<50)||i>=92;let r='';for(let i=0;i<bits.length;i++)if(bits[i]==='1')r+=`<rect x="${i+9}" y="2" width="1" height="${guard(i)?58:52}"/>`;
+  return `<svg viewBox="0 0 113 70" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Штрихкод ${code}"><rect width="113" height="70" fill="#fff"/><g fill="#000">${r}</g><g font-family="monospace" font-size="8" fill="#000"><text x="2" y="68">${code[0]}</text><text x="14" y="68" textLength="38">${code.slice(1,7)}</text><text x="60" y="68" textLength="38">${code.slice(7)}</text></g></svg>`}
+ACT.label=()=>{const p=P(editId);const svg=eanSvg(p.barcode||'');
+  sheet(`<h2>Ценник</h2><div class="label"><div class="ln">${N(p.name)}</div><div class="lp">${money(p.sell)}${p.unit!=='шт'?' / '+p.unit:''}</div>${svg||`<div class="sub" style="color:#555">${p.barcode?esc(p.barcode):'У товара нет штрихкода. Нажмите «Создать свой штрихкод» в карточке товара.'}</div>`}</div>
+  <p class="sub">Распечатайте или сделайте скриншот и распечатайте наклейку. Сканер в программе прочитает этот штрихкод.</p><button class="btn p w" data-a="print">Печать</button><button class="btn w mt" data-a="back2p">Назад к товару</button>`)};
+ACT.print=()=>{try{window.print()}catch(e){toast('Печать недоступна — сделайте скриншот')}};
+ACT.back2p=()=>prodSheet(editId);
+
+/* ================= ДОЛГИ ================= */
+let dt='c';
+V.debt=()=>{const isC=dt==='c';const list=isC?S.customers.filter(c=>!c.del):S.suppliers.filter(s=>!s.del);const bs=list.map(x=>isC?custBal(x.id):supBal(x.id)),tot=bs.reduce((s,b)=>s+Math.max(0,b),0);
+  return `${chips('dt',[['c','Мне должны'],['s','Я должен поставщикам']],dt)}
+  <div class="card"><div class="sub">${isC?'Покупатели должны вам':'Вы должны поставщикам'}</div><div class="big" style="color:${tot>0?'var(--bad)':'inherit'}">${money(tot)}</div><div class="sub">${isC?'Должников':'Поставщиков с долгом'}: ${bs.filter(b=>b>0).length}. ${isC?'Долг появляется при продаже «В долг» или записывается вручную в карточке.':'Долг появляется, если при приходе оплачено не всё.'}</div></div>
+  <div class="row" style="margin-bottom:10px"><input id="q" data-i="q" placeholder="${isC?'Поиск покупателя':'Поиск поставщика'}" value="${esc(q)}" autocomplete="off"><button class="ib p" data-a="${isC?'newCus':'newSup'}" aria-label="Добавить">${ico('plus')}</button></div>
+  <div id="clist">${clist()}</div>`};
+ACT.dt=k=>{dt=k;q='';render()};
+function clist(){const isC=dt==='c',l=q.toLowerCase().trim();const src=isC?S.customers:S.suppliers;
+  const cs=src.filter(c=>!c.del&&(!l||c.name.toLowerCase().includes(l)||(c.phone||'').includes(l))).map(c=>({c,b:isC?custBal(c.id):supBal(c.id)})).sort((a,b)=>b.b-a.b||a.c.name.localeCompare(b.c.name,'ru'));
+  if(!cs.length)return `<div class="empty card">${src.some(c=>!c.del)?'Не найдено':isC?'Покупателей пока нет.':'Поставщиков пока нет. Они появятся при проведении прихода.'}</div>`;
+  return `<div class="list">${cs.map(({c,b})=>`<button class="it" data-a="${isC?'cust':'supp'}" data-id="${c.id}"><div class="grow"><div class="nm">${N(c.name)}</div><div class="sub">${esc(c.phone||'без телефона')}</div></div><div class="num" style="font-weight:600;color:${b>0?'var(--bad)':b<0?'var(--ok)':'var(--mut)'}">${b<0?'переплата '+money(-b):money(b)}</div></button>`).join('')}</div>`}
+let curC=null,dpm='cash';
+const pmChips=()=>chips('dpm',[['cash','Наличными'],['card','Картой / переводом']],dpm);
+ACT.dpm=k=>{dpm=k;setChips('dpm',k)};
+function custSheet(id){const c=id?S.customers.find(x=>x.id===id):null;curC=id;dpm='cash';const b=c?custBal(id):0;
+  const h=c?S.ops.filter(o=>o.cid===id).slice(-40).reverse():[];
+  sheet(`<h2>${c?N(c.name):'Новый покупатель'}</h2>
+  ${c?`<div class="card"><div class="sub">Долг</div><div class="big" style="color:${b>0?'var(--bad)':'inherit'}">${b<0?'переплата '+money(-b):money(b)}</div>
+  <label for="pA">Принять оплату долга</label><div class="row"><input id="pA" inputmode="decimal" placeholder="Сумма"><button class="btn p" data-a="payDebt">Принять</button></div>
+  <div style="margin-top:8px">${pmChips()}</div>
+  ${b>0?'<button class="btn w" data-a="payAll">Погасить весь долг</button>':''}
+  <label for="dA">Записать долг вручную (без товара)</label><div class="row"><input id="dA" inputmode="decimal" placeholder="Сумма"><button class="btn" data-a="addDebt" style="color:var(--bad)">Записать</button></div>
+  <input id="dN" placeholder="За что (необязательно)" style="margin-top:8px"></div>`:''}
+  <label for="cN">Имя</label><input id="cN" value="${esc(c?c.name:'')}"><label for="cP">Телефон</label><input id="cP" type="tel" value="${esc(c?c.phone:'')}" placeholder="+992">
+  ${c?'':'<label for="cD">Уже должен (например, из тетради)</label><input id="cD" inputmode="decimal" placeholder="0">'}
+  <button class="btn w" style="margin-top:10px" data-a="cSave">${c?'Сохранить имя и телефон':'Добавить'}</button>
+  ${h.length?`<div class="sec">История</div><div class="list">${h.map(o=>{const plus=o.type==='sale'||o.type==='debt';const v=o.type==='sale'?o.total-(o.paid||0):o.total;
+    const t=o.type==='sale'?(o.paid?`Взял в долг (оплатил ${money(o.paid)} из ${money(o.total)})`:'Взял товар в долг'):o.type==='debt'?'Долг записан':o.type==='pay'?'Оплата'+(o.pm==='card'?' картой':''):o.type==='ret'?'Возврат товара':'';
+    return `<button class="it${o.void?' void':''}" data-a="op" data-id="${o.id}"><div class="grow"><div class="nm" style="font-weight:500">${t}</div><div class="sub">${ftime(o.t)}${o.items?' · '+esc(o.items.map(itName).join(', ')):''}${o.note?' · '+esc(o.note):''}${o.void?' · отменено':''}</div></div><div class="num" style="font-weight:600;color:${plus?'var(--bad)':'var(--ok)'}">${plus?'+':'−'}${money(v)}</div></button>`}).join('')}</div>`:''}
+  ${c&&b===0?'<button class="btn d w mt" data-a="cDel">Удалить покупателя</button>':''}`,()=>{if(!c)focusIn('#cN')})}
+ACT.cust=id=>custSheet(id);ACT.newCus=()=>custSheet(null);
+ACT.cSave=()=>{const n=$('#cN').value.trim();if(!n)return toast('Введите имя');const ph=$('#cP').value.trim();
+  if(curC){const c=S.customers.find(x=>x.id===curC);c.name=n;c.phone=ph}else{const c={id:uid(),name:n,phone:ph};S.customers.push(c);const d0=r2(num($('#cD').value));if(d0>0)addOp({type:'debt',cid:c.id,total:d0,note:'Начальный долг'})}
+  save();closeSheet();render()};
+ACT.cDel=()=>owner(async()=>{if(!await ask('Удалить покупателя?','Удалить'))return;S.customers.find(x=>x.id===curC).del=true;save();render()});
+function takePay(a){a=r2(a);if(a<=0)return toast('Укажите сумму');const b=custBal(curC);if(a>b&&b>0){toast('Сумма больше долга ('+money(b)+')');return}
+  addOp({type:'pay',cid:curC,total:a,pm:dpm});render();custSheet(curC);toast('Оплата принята: '+money(a))}
+ACT.payDebt=()=>takePay(num($('#pA').value));ACT.payAll=()=>takePay(custBal(curC));
+ACT.addDebt=()=>{const a=r2(num($('#dA').value));if(a<=0)return toast('Укажите сумму долга');addOp({type:'debt',cid:curC,total:a,note:$('#dN').value.trim()});render();custSheet(curC);toast('Долг записан: '+money(a))};
+let curS=null;
+function supSheet(id){const s=id?S.suppliers.find(x=>x.id===id):null;curS=id;dpm='cash';const b=s?supBal(id):0;
+  const h=s?S.ops.filter(o=>o.supId===id).slice(-40).reverse():[];
+  sheet(`<h2>${s?N(s.name):'Новый поставщик'}</h2>
+  ${s?`<div class="card"><div class="sub">Вы должны</div><div class="big" style="color:${b>0?'var(--bad)':'inherit'}">${b<0?'переплата '+money(-b):money(b)}</div>
+  <label for="sA">Оплатить поставщику</label><div class="row"><input id="sA" inputmode="decimal" placeholder="Сумма"><button class="btn p" data-a="supPay">Оплатить</button></div><div style="margin-top:8px">${pmChips()}</div></div>`:''}
+  <label for="sN">Название</label><input id="sN" value="${esc(s?s.name:'')}"><label for="sP">Телефон</label><input id="sP" type="tel" value="${esc(s?s.phone:'')}" placeholder="+992">
+  <button class="btn w" style="margin-top:10px" data-a="sSave">${s?'Сохранить':'Добавить'}</button>
+  ${h.length?`<div class="sec">История</div><div class="list">${h.map(o=>{const isIn=o.type==='in';return `<button class="it${o.void?' void':''}" data-a="op" data-id="${o.id}"><div class="grow"><div class="nm" style="font-weight:500">${isIn?`Приход на ${money(o.total)}`:'Оплата'}</div><div class="sub">${ftime(o.t)}${isIn?' · оплачено '+money(o.paid??o.total):''}${o.void?' · отменено':''}</div></div><div class="num" style="font-weight:600;color:${isIn?'var(--bad)':'var(--ok)'}">${isIn?'+'+money(o.total-(o.paid??o.total)):'−'+money(o.total)}</div></button>`}).join('')}</div>`:''}`,()=>{if(!s)focusIn('#sN')})}
+ACT.supp=id=>supSheet(id);ACT.newSup=()=>supSheet(null);
+ACT.sSave=()=>{const n=$('#sN').value.trim();if(!n)return toast('Введите название');const ph=$('#sP').value.trim();
+  if(curS){const s=S.suppliers.find(x=>x.id===curS);s.name=n;s.phone=ph;S.ops.forEach(o=>{if(o.supId===curS)o.sup=n})}else{if(supByName(n))return toast('Такой поставщик уже есть');S.suppliers.push({id:uid(),name:n,phone:ph})}
+  save();closeSheet();render()};
+ACT.supPay=()=>{const a=r2(num($('#sA').value));if(a<=0)return toast('Укажите сумму');addOp({type:'spay',supId:curS,sup:S.suppliers.find(x=>x.id===curS).name,total:a,pm:dpm});render();supSheet(curS);toast('Оплата поставщику записана')};
+
+/* ================= ЕЩЁ ================= */
+V.more=()=>{const ex=expSoon(),low=lowList(),old=!S.lastBk||Date.now()-S.lastBk>7*864e5,lk=S.pin&&!isOwner();
+  const items=[['rep','Отчёты'+(lk?' · нужен PIN':''),'Выручка, прибыль, деньги в кассе, движение товаров'],['ops','История операций','Все продажи и приходы, возвраты, отмена ошибок'],['exp','Сроки годности',ex.length?ex.length+' партий истекают в течение недели':'Ближайшие сроки в порядке'],['wo','Списание','Просрочка, брак, порча'],['inv','Инвентаризация','Пересчёт товара на полках'],['exps','Расходы','Аренда, свет, зарплата и другое'],['set','Настройки и резервная копия'+(lk?' · нужен PIN':''),old?'Пора сделать резервную копию':'Копия от '+ftime(S.lastBk)]];
+  return `${langChips()}${low.length?`<button class="card it" style="border-radius:14px;margin-bottom:12px;display:block" data-a="lowGo"><div class="nm" style="color:var(--warn)">Пора заказать: ${low.length}</div><div class="sub">${low.slice(0,6).map(p=>N(p.name)+' ('+qf(p.qty,p.unit)+')').join(', ')}${low.length>6?'…':''}</div></button>`:''}
+  <div class="list">${items.map(([k,t,s])=>`<button class="it" data-a="sub" data-id="${k}"><div class="grow"><div class="nm">${t}</div><div class="sub" style="${(k==='exp'&&ex.length)||(k==='set'&&old)?'color:var(--bad)':''}">${s}</div></div><span aria-hidden="true" style="color:var(--mut);font-size:22px">›</span></button>`).join('')}</div>
+  ${S.pin&&isOwner()?'<button class="btn w" data-a="lock">Закрыть режим владельца</button>':''}`};
+ACT.lowGo=()=>{pf='low';go('prod')};
+
+/* ---------- отчёты ---------- */
+let rp='d';
+function since(k){if(k==='all')return 0;const d=parseDay(today());if(k==='w')d.setDate(d.getDate()-6);if(k==='m')d.setDate(d.getDate()-29);return d.getTime()}
+function stats(s){const ops=S.ops.filter(o=>!o.void&&o.t>=s);const r={rev:0,cogs:0,n:0,cash:0,card:0,debtOut:0,debtIn:0,bought:0,wo:0,inv:0,exp:0,ret:0,mc:0,mk:0,top:{},days:{},expCat:{}};
+  for(const o of ops){const [c,k]=cashFlow(o);r.mc+=c;r.mk+=k;
+    if(o.type==='sale'){r.n++;r.rev+=o.total;if(o.pay==='debt')r.debtOut+=o.total-(o.paid||0);
+      for(const i of o.items){r.cogs+=i.cost*i.qty;const key=i.pid||'free:'+itName(i);const t=r.top[key]||(r.top[key]={name:itName(i),s:0});t.s+=i.price*i.qty}
+      const d=dayStr(new Date(o.t));r.days[d]=(r.days[d]||0)+o.total}
+    else if(o.type==='ret'){r.rev-=o.total;r.ret+=o.total;for(const i of o.items){r.cogs-=i.cost*i.qty;const key=i.pid||'free:'+itName(i);if(r.top[key])r.top[key].s-=i.price*i.qty}const d=dayStr(new Date(o.t));r.days[d]=(r.days[d]||0)-o.total}
+    else if(o.type==='debt')r.debtOut+=o.total;else if(o.type==='pay')r.debtIn+=o.total;else if(o.type==='in')r.bought+=o.total;else if(o.type==='wo')r.wo+=o.total;
+    else if(o.type==='adj'&&o.note==='Инвентаризация')r.inv+=o.total;else if(o.type==='exp'){r.exp+=o.total;r.expCat[o.cat]=(r.expCat[o.cat]||0)+o.total}}
+  r.gross=r.rev-r.cogs;r.net=r.gross-r.wo+r.inv-r.exp;return r}
+V.rep=()=>{const s=since(rp),r=stats(s);const k=(l,v,c)=>`<div><span class="sub">${l}</span><b style="${c?'color:'+c:''}">${v}</b></div>`;
+  const tl=Object.values(r.top).filter(t=>t.s>0).sort((a,b)=>b.s-a.s).slice(0,10),mx=tl.length?tl[0].s:1;
+  const a=live(),stB=a.reduce((x,p)=>x+Math.max(0,p.qty)*p.buy,0),stS=a.reduce((x,p)=>x+Math.max(0,p.qty)*p.sell,0);
+  let dl=[];if(rp==='w'||rp==='m'){const d=new Date(s);while(dayStr(d)<=today()){dl.push(dayStr(d));d.setDate(d.getDate()+1)}}
+  const dm=Math.max(1,...dl.map(x=>r.days[x]||0));
+  const mv=a.map(p=>({p,m:moves(p.id,s)})).filter(x=>x.m.in||x.m.sold||x.m.wo||x.m.adj).sort((x,y)=>y.m.sold-x.m.sold);
+  const dead=rp==='d'?[]:a.filter(p=>p.qty>0&&!mv.find(x=>x.p.id===p.id&&x.m.sold>0)).slice(0,12);
+  const L=(l,v,c,cls)=>`<div class="${cls||''}"><span>${l}</span><b style="${c?'color:'+c:''}">${v}</b></div>`;
+  return `${chips('rp',[['d','Сегодня'],['w','7 дней'],['m','30 дней'],['all','Всё время']],rp)}
+  <div class="card"><div class="sub">Чистая прибыль</div><div class="big" style="color:${r.net<0?'var(--bad)':'inherit'}">${money(r.net)}</div><div class="sub">Выручка ${money(r.rev)} · чеков ${r.n} · средний чек ${money(r.n?(r.rev+r.ret)/r.n:0)}</div></div>
+  <div class="card lines">${L('Выручка',money(r.rev))}${r.ret?L('в т.ч. возвраты','−'+money(r.ret),'var(--bad)'):''}${L('Себестоимость проданного','−'+money(r.cogs))}${L('Валовая прибыль',money(r.gross),'','tot')}${L('Списания','−'+money(r.wo),r.wo?'var(--bad)':'')}${r.inv?L('Инвентаризация',(r.inv>0?'+':'')+money(r.inv),r.inv<0?'var(--bad)':'var(--ok)'):''}${L('Расходы','−'+money(r.exp),r.exp?'var(--bad)':'')}${L('Чистая прибыль',money(r.net),r.net<0?'var(--bad)':'','tot')}</div>
+  <div class="sec">Деньги за период</div>
+  <div class="kpi">${k('Наличные',(r.mc>0?'+':'')+money(r.mc))}${k('Карта / перевод',(r.mk>0?'+':'')+money(r.mk))}${k('Отдано в долг',money(r.debtOut),r.debtOut?'var(--bad)':'')}${k('Возвращено долгов',money(r.debtIn),r.debtIn?'var(--ok)':'')}${k('Закуплено товара',money(r.bought))}${k('Расходы',money(r.exp))}</div>
+  <p class="sub" style="margin-top:-4px">«Наличные» — сколько наличных прибавилось в кассе: продажи и долги минус возвраты, оплаты поставщикам и расходы наличными.${rp==='d'?' Сравните с деньгами в ящике в конце дня.':''}</p>
+  ${dl.length?`<div class="sec">Выручка по дням</div><div class="card">${dl.slice().reverse().map(x=>`<div class="br"><span class="sub" style="width:44px;flex:none">${x.slice(8)}.${x.slice(5,7)}</span><span class="tr"><i style="width:${Math.max(0,(r.days[x]||0))/dm*100}%"></i></span><span class="num" style="width:96px">${money(r.days[x]||0)}</span></div>`).join('')}</div>`:''}
+  <div class="sec">Лучшие товары по выручке</div>
+  ${tl.length?`<div class="card">${tl.map(t=>`<div class="br"><span class="lb">${N(t.name)}</span><span class="tr"><i style="width:${t.s/mx*100}%"></i></span><span class="num" style="width:96px">${money(t.s)}</span></div>`).join('')}</div>`:'<div class="empty card">Продаж за период нет</div>'}
+  <div class="sec">Движение товаров</div>
+  ${mv.length?`<div class="card" style="padding:6px 14px"><table class="mv"><thead><tr><th>Товар</th><th>Привез.</th><th>Продано</th><th>Спис.</th><th>Остаток</th></tr></thead><tbody>${mv.map(({p,m})=>`<tr><td>${N(p.name)}</td><td data-l="Привезли">${m.in?qf(m.in,p.unit):'—'}</td><td data-l="Продали">${m.sold?qf(m.sold,p.unit):'—'}</td><td data-l="Списали">${m.wo?qf(m.wo,p.unit):'—'}</td><td data-l="Остаток" style="font-weight:600;color:${p.qty<0?'var(--bad)':'inherit'}">${qf(p.qty,p.unit)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty card">Движений за период нет</div>'}
+  ${dead.length?`<div class="sec">Не продавались за период</div><div class="card sub">${dead.map(p=>N(p.name)+' ('+qf(p.qty,p.unit)+')').join(', ')}</div>`:''}
+  ${Object.keys(r.expCat).length?`<div class="sec">Расходы по статьям</div><div class="card lines">${Object.entries(r.expCat).map(([c,v])=>L(esc(c),money(v))).join('')}</div>`:''}
+  <div class="sec">Склад сейчас</div><div class="kpi">${k('По закупке',money(stB))}${k('По цене продажи',money(stS))}</div>
+  <p class="sub">Себестоимость считается по цене закупки тех партий, которые реально проданы (сначала уходит товар с ближайшим сроком).</p>`};
+ACT.rp=x=>{rp=x;render()};
+
+/* ---------- история ---------- */
+let of='all',curOp=null;
+function opDet(o){const c=o.cid&&S.customers.find(x=>x.id===o.cid);
+  switch(o.type){case 'sale':return PL[o.pay]+(c?' · '+c.name:'')+(o.pay==='debt'&&o.paid?' · оплачено '+money(o.paid):'');
+    case 'ret':return 'возврат '+(PL[o.refund]||'')+(c?' · '+c.name:'');
+    case 'in':return (o.sup||'без поставщика')+((o.paid??o.total)<o.total?' · долг '+money(o.total-(o.paid??o.total)):'');
+    case 'spay':return o.sup||'';case 'pay':return (c?c.name:'')+(o.pm==='card'?' · картой':'');
+    case 'debt':return [c&&c.name,o.note].filter(Boolean).join(' · ');case 'wo':return o.reason||'';case 'exp':return [o.cat,o.note].filter(Boolean).join(' · ');default:return o.note||''}}
+function opRow(o){const neg=['ret','in','spay','wo','exp'].includes(o.type)||(o.type==='adj'&&o.total<0);
+  return `<button class="it${o.void?' void':''}" data-a="op" data-id="${o.id}"><div class="grow"><div class="nm">${TL[o.type]}${o.void?' · отменено':''}</div><div class="sub">${ftime(o.t)} · ${esc(opDet(o))}</div></div><div class="num">${money(Math.abs(o.total))}</div></button>`}
+V.ops=()=>{let a=S.ops.slice().reverse();if(of!=='all')a=a.filter(o=>o.type===of);const n=a.length;a=a.slice(0,300);
+  return `${chips('of',[['all','Все'],['sale','Продажи'],['ret','Возвраты'],['in','Приходы'],['pay','Оплаты долгов'],['spay','Оплаты поставщикам'],['debt','Долги вручную'],['wo','Списания'],['adj','Корректировки'],['exp','Расходы']],of)}
+  ${a.length?`<div class="list">${a.map(opRow).join('')}</div>${n>300?'<p class="sub">Показаны последние 300 операций.</p>':''}`:'<div class="empty card">Операций пока нет</div>'}`};
+ACT.of=x=>{of=x;render()};
+ACT.op=id=>{const o=S.ops.find(x=>x.id===id);if(!o)return;curOp=id;const rets=o.type==='sale'?retOf(o.id):[];
+  const pr=i=>i.price??i.cost??0;
+  sheet(`<h2>${TL[o.type]}${o.void?' (отменена)':''}</h2><div class="sub">${ftime(o.t)}${opDet(o)?' · '+esc(opDet(o)):''}</div>
+  ${o.items&&o.items.length?`<div class="list" style="margin-top:12px">${o.items.map(i=>`<div class="it"><div class="grow"><div class="nm">${N(itName(i))}</div><div class="sub">${qf(Math.abs(i.qty),itUnit(i))} × ${money(pr(i))}${o.type==='sale'&&isOwner()&&i.pid?' · себест. '+money(i.cost):''}</div></div><div class="num">${money(pr(i)*Math.abs(i.qty))}</div></div>`).join('')}</div>`:''}
+  <div class="card lines">${o.type==='sale'&&o.pay==='debt'?`<div><span>Оплачено сразу</span><b>${money(o.paid||0)}</b></div>`:''}${o.type==='in'?`<div><span>Оплачено поставщику</span><b>${money(o.paid??o.total)}</b></div>`:''}<div class="tot"><span>Сумма</span><b>${money(Math.abs(o.total))}</b></div></div>
+  ${rets.length?`<p class="sub">По этому чеку есть возвраты на ${money(rets.reduce((s,r)=>s+r.total,0))}.</p>`:''}
+  ${!o.void&&o.type==='sale'?'<button class="btn w" data-a="retStart">Возврат товара</button>':''}
+  ${!o.void&&['sale','in','pay','debt','spay','exp'].includes(o.type)?'<button class="btn w mt" data-a="editOp">Исправить</button>':''}
+  ${o.void?'':`<button class="btn d w mt" data-a="voidOp">Отменить ${o.type==='sale'?'продажу':'операцию'}</button><p class="sub">Остатки, долги и деньги вернутся к состоянию до этой операции. Используйте, если ошиблись.</p>`}`)};
+ACT.editOp=()=>owner(async()=>{const o=S.ops.find(x=>x.id===curOp);if(!o||o.void)return;
+  if(o.type==='sale'||o.type==='in'){const why=canVoid(o);if(why)return toast(why);
+    if(o.type==='sale'&&S.cart.length&&!await ask('В кассе есть незаконченный чек. Заменить его исправляемым?','Заменить'))return;
+    if(o.type==='in'&&S.draft.lines.length&&!await ask('Есть незаконченный приход. Заменить его исправляемым?','Заменить'))return;
+    if(S.fix)return toast('Сначала закончите или отмените предыдущее исправление');
+    voidOp(o);
+    if(o.type==='sale'){S.cart=o.items.filter(i=>!i.pid||P(i.pid)).map(i=>i.pid?{pid:i.pid,qty:i.qty,price:i.price}:{pid:null,name:i.name,qty:i.qty,price:i.price});S.fix={type:'sale',id:o.id,t:o.t,pay:o.pay,cid:o.cid||'',orig:o.id}}
+    else{S.draft={sup:o.sup||'',lines:o.items.filter(i=>P(i.pid)).map(i=>({pid:i.pid,qty:i.qty,buy:i.price,sell:P(i.pid).sell,exp:i.exp||''}))};S.fix={type:'in',id:o.id,t:o.t,paid:o.paid,pm:o.pm,orig:o.id}}
+    save();closeSheet();go(o.type==='sale'?'pos':'in');toast('Исправьте и проведите заново');return}
+  const d=new Date(o.t);
+  sheet(`<h2>Исправить: ${TL[o.type]}</h2><label for="eA">Сумма</label><input id="eA" inputmode="decimal" value="${o.total}">
+  <label for="eD">Дата</label><input id="eD" type="date" value="${dayStr(d)}">
+  ${o.type==='debt'||o.type==='exp'?`<label for="eN">Комментарий</label><input id="eN" value="${esc(o.note||'')}">`:''}
+  ${o.type==='exp'?`<label for="eC">Статья</label><select id="eC">${EXPC.map(c=>`<option value="${c}" ${c===o.cat?'selected':''}>${c}</option>`).join('')}</select>`:''}
+  <button class="btn p w" style="margin-top:14px" data-a="editSave">Сохранить</button>`)});
+ACT.editSave=()=>{const o=S.ops.find(x=>x.id===curOp);const a=r2(num($('#eA').value));if(a<=0)return toast('Укажите сумму');
+  const dv=$('#eD').value;if(dv){const nd=parseDay(dv),od=new Date(o.t);nd.setHours(od.getHours(),od.getMinutes());o.t=nd.getTime()}
+  o.total=a;if($('#eN'))o.note=$('#eN').value.trim();if($('#eC'))o.cat=$('#eC').value;o.edited=Date.now();
+  S.ops.sort((x,y)=>x.t-y.t);save();closeSheet();render();toast('Исправлено')};
+ACT.fixCancel=async()=>{const f=S.fix;if(!f)return;if(!await ask('Отменить исправление?','Да, вернуть как было','Операция будет восстановлена в прежнем виде.'))return;
+  const o=S.ops.find(x=>x.id===f.orig);if(o&&o.void){unvoid(o)}
+  if(f.type==='sale')S.cart=[];else S.draft={sup:'',lines:[]};S.fix=null;save();render();toast('Восстановлено как было')};
+/* повторно провести отменённую операцию (для отмены исправления) */
+function unvoid(o){
+  if(o.type==='sale'||o.type==='wo')for(const i of o.items){if(i.pid){const r=consume(i.pid,i.qty);i.b=r.b}}
+  else if(o.type==='in')for(const i of o.items){if(P(i.pid)){const b=addBatch(i.pid,i.qty,i.exp,i.price);i.b=[[b.id,i.qty]]}}
+  o.void=false}
+function canVoid(o){if(o.type==='sale'&&retOf(o.id).length)return 'Сначала отмените возвраты по этому чеку.';return ''}
+ACT.voidOp=()=>owner(async()=>{const o=S.ops.find(x=>x.id===curOp);const why=canVoid(o);if(why)return toast(why);
+  let warn='';if(o.type==='in'){const short=o.items.filter(i=>{const b=i.b&&i.b[0]&&S.batches.find(x=>x.id===i.b[0][0]);return b&&b.qty<i.qty});if(short.length)warn='Часть этого товара уже продана — остаток уйдёт в минус.'}
+  if(!await ask('Отменить эту операцию?','Отменить',warn))return;voidOp(o);toast('Операция отменена');render()});
+function voidOp(o){
+  if(o.type==='sale'||o.type==='wo')for(const i of o.items){if(i.pid)restore(i.pid,i.qty,i.b)}
+  else if(o.type==='in'||o.type==='ret')for(const i of o.items){if(i.pid)unload(i.pid,i.qty,i.b)}
+  else if(o.type==='adj')for(const i of o.items){if(i.qty<0)restore(i.pid,-i.qty,i.b);else unload(i.pid,i.qty,i.b)}
+  o.void=true;save()}
+/* возврат */
+let rpm='cash';
+ACT.retStart=()=>{const o=S.ops.find(x=>x.id===curOp);const rets=retOf(o.id);const left=o.items.map((it,ix)=>r3(it.qty-rets.reduce((s,r)=>s+r.items.filter(x=>x.ix===ix).reduce((a,x)=>a+x.qty,0),0)));
+  if(!left.some(v=>v>0))return toast('По этому чеку уже всё возвращено');rpm=o.pay==='debt'?'debt':o.pay==='card'?'card':'cash';
+  sheet(`<h2>Возврат товара</h2><p class="sub">Укажите, сколько вернули. Товар вернётся на склад.</p>
+  <div class="list">${o.items.map((it,ix)=>left[ix]>0?`<div class="it"><div class="grow"><div class="nm">${N(itName(it))}</div><div class="sub">куплено ${qf(it.qty,itUnit(it))}, можно вернуть ${qf(left[ix],itUnit(it))} · ${money(it.price)}</div></div><input data-rx="${ix}" data-max="${left[ix]}" inputmode="decimal" placeholder="0" style="width:84px;flex:none" aria-label="Вернуть, ${N(itName(it))}"></div>`:'').join('')}</div>
+  <div class="sec">Как вернуть деньги</div>${chips('rpm',[['cash','Наличными'],['card','На карту'],...(o.cid?[['debt','Уменьшить долг']]:[])],rpm)}
+  <div id="rts" class="big" style="font-size:22px"></div>
+  <button class="btn p w" style="margin-top:12px" data-a="retOk">Оформить возврат</button>`)};
+ACT.rpm=k=>{rpm=k;setChips('rpm',k)};
+function retSum(){const o=S.ops.find(x=>x.id===curOp);let s=0;document.querySelectorAll('[data-rx]').forEach(e=>{s+=Math.min(num(e.value),+e.dataset.max)*o.items[+e.dataset.rx].price});return r2(s)}
+ACT.retOk=()=>{const o=S.ops.find(x=>x.id===curOp);const items=[];
+  for(const e of document.querySelectorAll('[data-rx]')){const ix=+e.dataset.rx,qn=r3(Math.min(num(e.value),+e.dataset.max));if(qn<=0)continue;const it=o.items[ix];
+    items.push({ix,pid:it.pid,name:it.pid?undefined:it.name,qty:qn,price:it.price,cost:it.cost,b:it.pid?restore(it.pid,qn,it.b):[]})}
+  if(!items.length)return toast('Укажите количество для возврата');
+  const tot=r2(items.reduce((s,i)=>s+i.qty*i.price,0));addOp({type:'ret',src:o.id,cid:o.cid||null,items,total:tot,refund:rpm});
+  closeSheet();render();toast('Возврат оформлен: '+money(tot))};
+
+/* ---------- сроки ---------- */
+V.exp=()=>{const bs=S.batches.filter(b=>b.qty>0&&b.exp&&P(b.pid)&&!P(b.pid).del).sort((a,b)=>a.exp<b.exp?-1:1);
+  if(!bs.length)return '<div class="empty card">Нет товаров со сроком годности. Срок указывается при приходе товара.</div>';
+  const g=[['Просрочено',d=>d<0],['Истекает за 3 дня',d=>d>=0&&d<=3],['Через 4–7 дней',d=>d>3&&d<=7],['Через 8–30 дней',d=>d>7&&d<=30],['Позже',d=>d>30]];
+  return g.map(([t,f])=>{const a=bs.filter(b=>f(daysLeft(b.exp)));return a.length?`<div class="sec">${t} · ${a.length}</div><div class="list">${a.map(b=>{const p=P(b.pid);return `<button class="it" data-a="woB" data-id="${b.id}"><div class="grow"><div class="nm">${N(p.name)}</div><div class="sub">${qf(b.qty,p.unit)} · до ${fdate(b.exp)} · ${money(b.qty*b.buy)}</div></div>${expTag(b.exp)}</button>`}).join('')}</div>`:''}).join('')+'<p class="sub">Нажмите на партию, чтобы списать её.</p>'};
+ACT.woB=id=>{const b=S.batches.find(x=>x.id===id);woSheet(b.pid,b.id)};
+
+/* ---------- списание ---------- */
+let woP=null;
+V.wo=()=>{const a=S.ops.filter(o=>o.type==='wo').slice(-20).reverse();
+  return `${searchRow('Какой товар списать?','scanGo')}<div id="res">${results(q)}</div>
+  ${a.length?`<div class="sec">Последние списания</div><div class="list">${a.map(opRow).join('')}</div>`:'<div class="empty card">Найдите товар поиском или сканером. Просроченные партии удобно списывать из раздела «Сроки годности».</div>'}`};
+function woSheet(pid,bid){const p=P(pid);woP=pid;const b=bid?S.batches.find(x=>x.id===bid):null;const bs=fifo(pid).filter(x=>x.exp);
+  const rs=['Просрочка','Брак','Порча','Бой','Недостача','На нужды магазина','Другое'];
+  sheet(`<h2>Списать: ${N(p.name)}</h2><div class="sub">На складе ${qf(p.qty,p.unit)}</div>
+  ${bs.length?`<label for="wB">Партия</label><select id="wB"><option value="">Самая старая (автоматически)</option>${bs.map(x=>`<option value="${x.id}" ${x.id===bid?'selected':''}>${qf(x.qty,p.unit)} · до ${fdate(x.exp)}</option>`).join('')}</select>`:''}
+  <div class="g2"><div><label for="wQ">Количество, ${p.unit}</label><input id="wQ" inputmode="decimal" value="${b?r3(b.qty):''}"></div><div><label for="wR">Причина</label><select id="wR">${rs.map(r=>`<option value="${r}" ${b&&r==='Просрочка'&&daysLeft(b.exp)<0?'selected':''}>${r}</option>`).join('')}</select></div></div>
+  <button class="btn p w" style="margin-top:14px" data-a="woSave">Списать</button>`,()=>{if(!b)focusIn('#wQ')})}
+ACT.woSave=()=>{const p=P(woP),qn=r3(num($('#wQ').value));if(qn<=0)return toast('Укажите количество');
+  if(qn>Math.max(0,p.qty))return toast('Нельзя списать больше остатка ('+qf(p.qty,p.unit)+')');
+  const r=consume(p.id,qn,$('#wB')?$('#wB').value:'');
+  addOp({type:'wo',reason:$('#wR').value,items:[{pid:p.id,qty:qn,cost:r.cost,b:r.b}],total:r2(qn*r.cost)});closeSheet();toast('Списано');render()};
+
+/* ---------- инвентаризация ---------- */
+V.inv=()=>{if(!S.inv||S.inv.d!==today())S.inv={d:today(),ids:[]};const a=live(),done=new Set(S.inv.ids);
+  const adj=S.ops.filter(o=>!o.void&&o.type==='adj'&&o.note==='Инвентаризация'&&dayStr(new Date(o.t))===today()),diff=adj.reduce((s,o)=>s+o.total,0);
+  const rest=a.filter(p=>!done.has(p.id)).sort((x,y)=>x.name.localeCompare(y.name,'ru'));
+  return `<div class="card"><div class="sub">Проверено сегодня</div><div class="big">${done.size} из ${a.length}</div><div class="sub" style="color:${diff<0?'var(--bad)':'inherit'}">Расхождение: ${diff>0?'+':''}${money(diff)} по закупочной цене</div></div>
+  ${searchRow('Найти товар','scanGo')}<div id="res">${results(q)}</div>
+  ${rest.length?`<div class="sec">Ещё не проверены</div><div class="list">${rest.map(p=>`<button class="it" data-a="pick" data-id="${p.id}"><div class="grow nm">${N(p.name)}</div><div class="num sub">${qf(p.qty,p.unit)}</div></button>`).join('')}</div>`:(a.length?'<div class="empty card">Все товары проверены</div>':'')}`};
+let invP=null;
+function invSheet(pid){const p=P(pid);invP=pid;
+  sheet(`<h2>${N(p.name)}</h2><div class="sub">По программе: ${qf(p.qty,p.unit)}</div><label for="iF">Фактически на полке, ${p.unit}</label><input id="iF" inputmode="decimal"><div id="iD" class="sub" style="margin-top:8px"></div><button class="btn p w" data-a="invSave" style="margin-top:14px">Сохранить</button>`,()=>focusIn('#iF'))}
+function updInv(){const p=P(invP),v=$('#iF').value;if(v===''){$('#iD').textContent='';return}const d=r3(num(v)-p.qty);$('#iD').textContent=d===0?'Совпадает':(d>0?'Излишек ':'Недостача ')+qf(Math.abs(d),p.unit)+' · '+money(Math.abs(d)*p.buy)}
+ACT.invSave=()=>{const p=P(invP),v=$('#iF').value;if(v==='')return toast('Введите количество');const fact=r3(num(v));if(fact<0)return toast('Количество не может быть отрицательным');const d=r3(fact-p.qty);
+  if(d!==0){let b,cost=p.buy;if(d<0){const r=consume(p.id,-d);b=r.b;cost=r.cost}else{const x=addBatch(p.id,d,'',p.buy);b=[[x.id,d]]}
+    addOp({type:'adj',note:'Инвентаризация',items:[{pid:p.id,qty:d,cost,b}],total:r2(d*cost)})}
+  if(!S.inv.ids.includes(p.id))S.inv.ids.push(p.id);save();closeSheet();toast(d===0?'Совпадает':'Остаток исправлен');render()};
+
+/* ---------- расходы ---------- */
+let xpm='cash';
+V.exps=()=>{const m=since('m'),a=S.ops.filter(o=>o.type==='exp').slice().reverse(),sum=a.filter(o=>!o.void&&o.t>=m).reduce((s,o)=>s+o.total,0);
+  return `<div class="card"><div class="sub">Расходы за 30 дней</div><div class="big">${money(sum)}</div></div>
+  <div class="card"><div class="g2"><div><label for="xA" style="margin-top:0">Сумма</label><input id="xA" inputmode="decimal" placeholder="0"></div><div><label for="xC" style="margin-top:0">Статья</label><select id="xC">${EXPC.map(c=>`<option value="${c}">${c}</option>`).join('')}</select></div></div>
+  <label for="xN">Комментарий</label><input id="xN" placeholder="Например, аренда за декабрь">
+  <div style="margin-top:10px">${chips('xpm',[['cash','Из кассы наличными'],['card','Картой / переводом']],xpm)}</div>
+  <button class="btn p w" data-a="xAdd">Записать расход</button></div>
+  ${a.length?`<div class="sec">История</div><div class="list">${a.slice(0,50).map(opRow).join('')}</div>`:''}`};
+ACT.xpm=k=>{xpm=k;setChips('xpm',k)};
+ACT.xAdd=()=>{const a=r2(num($('#xA').value));if(a<=0)return toast('Укажите сумму');addOp({type:'exp',total:a,cat:$('#xC').value,note:$('#xN').value.trim(),pm:xpm});render();toast('Расход записан')};
+
+/* ---------- настройки ---------- */
+V.set=()=>`${langChips()}<label for="shopN" style="margin-top:0">Название магазина</label><input id="shopN" data-i="shop" value="${esc(S.shop)}">
+  <div class="sec">PIN владельца</div><div class="card"><p style="margin:0 0 10px">${S.pin?'PIN установлен. Без него нельзя открыть отчёты, настройки, отменить операцию или удалить товар.':'Поставьте PIN, если за кассой стоит продавец: без PIN он не увидит прибыль и не сможет отменять продажи.'}</p>
+  <div class="row"><input id="pinNew" type="password" inputmode="numeric" placeholder="${S.pin?'Новый PIN':'PIN из 4–6 цифр'}" autocomplete="off"><button class="btn p" data-a="pinSet">${S.pin?'Сменить':'Поставить'}</button></div>
+  ${S.pin?'<button class="btn w mt" data-a="pinOff">Убрать PIN</button>':''}</div>
+  <div class="sec">Резервная копия</div><div class="card"><p style="margin:0 0 10px">Все данные хранятся только в этом телефоне. Если телефон сломается или очистится браузер, данные пропадут. Делайте копию хотя бы раз в неделю и отправляйте файл себе в Telegram «Избранное».</p>
+  <div class="sub" style="margin-bottom:10px;${!S.lastBk?'color:var(--bad)':''}">Последняя копия: ${S.lastBk?ftime(S.lastBk):'ещё не делали'}</div>
+  <button class="btn p w" data-a="bkDl">Скачать файл копии</button><button class="btn w mt" data-a="bkCp">Скопировать копию текстом</button>
+  <label class="btn w" for="bkF" style="display:grid;place-items:center;margin:8px 0 0;color:var(--ink);font-size:16px">Восстановить из файла</label><input id="bkF" type="file" accept=".json,application/json,text/plain" hidden>
+  <button class="btn w mt" data-a="bkTxt">Восстановить из текста</button>
+  <button class="btn w mt" data-a="snaps">Автокопии за последние дни</button></div>
+  <div class="sec">Данные</div><div class="card">${S.demo?'<p style="margin:0 0 10px">Сейчас загружен пример. Сотрите его перед началом работы.</p>':''}
+  ${!live().length?'<button class="btn w" style="margin-bottom:8px" data-a="demo">Заполнить примером для пробы</button>':'<button class="btn w" style="margin-bottom:8px" data-a="demoReset">Загрузить пример заново</button>'}
+  <button class="btn d w" data-a="wipe">Стереть все данные</button></div>
+  <p class="sub">Сканировать можно камерой телефона или Bluetooth/USB-сканером: он работает как клавиатура, просто сканируйте на любом экране. После первой загрузки программа работает без интернета.</p>`;
+ACT.pinSet=()=>{const v=$('#pinNew').value.trim();if(!/^\d{4,6}$/.test(v))return toast('PIN — от 4 до 6 цифр');S.pin=v;unlockedUntil=Date.now()+15*60e3;save();render();toast('PIN установлен. Запомните его!')};
+ACT.pinOff=async()=>{if(await ask('Убрать PIN?','Убрать')){S.pin='';save();render()}};
+ACT.bkDl=async()=>{if(window.top!==window)return ACT.bkCp();const name=`uchet-${today()}.json`,txt=JSON.stringify(S);
+  try{const f=new File([txt],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});S.lastBk=Date.now();save();render();return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`uchet-${today()}.json`;document.body.appendChild(a);a.click();a.remove();S.lastBk=Date.now();save();render();toast('Файл копии сохранён в «Загрузки»')}catch(e){toast('Скачать не получилось — используйте «Скопировать»')}};
+ACT.bkCp=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));S.lastBk=Date.now();save();render();toast('Скопировано. Вставьте текст в Telegram «Избранное»')}catch(e){toast('Не удалось скопировать')}};
+ACT.bkTxt=()=>sheet(`<h2>Восстановить из текста</h2><p class="sub">Вставьте скопированную копию. Текущие данные будут заменены.</p><textarea id="bkT" rows="6"></textarea><button class="btn p w" style="margin-top:12px" data-a="bkTxtGo">Восстановить</button>`,()=>focusIn('#bkT'));
+async function restoreFrom(txt){let o;try{o=JSON.parse(txt)}catch(e){return toast('Это не похоже на копию')}
+  if(!o||!Array.isArray(o.products)||!Array.isArray(o.ops))return toast('Это не похоже на копию');
+  if(!await ask(`Заменить данные копией (${o.products.filter(p=>!p.del).length} товаров, ${o.ops.length} операций)?`,'Заменить'))return;
+  const lg=S.lang;S=Object.assign(blank(),o,{v:o.v||1,lang:lg});migrate();flush();render();toast('Данные восстановлены')}
+ACT.snaps=async()=>{const ks=await snapList();
+  sheet(`<h2>Автокопии</h2><p class="sub">Программа сама сохраняет копию один раз в день (последние 7 дней) в памяти телефона. Помогает, если по ошибке что-то стёрли. От поломки телефона не спасает — для этого нужна обычная резервная копия.</p>
+  ${ks.length?`<div class="list">${ks.map(k=>`<button class="it" data-a="snapGo" data-id="${k}"><div class="grow nm">${fdate(k.slice(5))}</div><span class="sub">восстановить</span></button>`).join('')}</div>`:'<div class="empty card">Автокопий пока нет</div>'}`)};
+ACT.snapGo=async k=>{const o=await snapGet(k);if(!o)return toast('Копия не найдена');restoreFrom(JSON.stringify(o))};
+ACT.bkTxtGo=()=>restoreFrom($('#bkT').value);
+ACT.wipe=async()=>{if(!await ask('Стереть все товары, продажи и долги?','Стереть всё','Это нельзя отменить. Сначала сделайте резервную копию.'))return;const lg=S.lang;S=blank();S.lang=lg;S.wiped=true;flush();go('pos');toast('Данные стёрты')};
+
+/* ---------- пример ---------- */
+function loadDemo(){const lg=S.lang;S=blank();S.lang=lg;const now=Date.now(),D=864e5,H=36e5;const d=n=>{const x=parseDay(today());x.setDate(x.getDate()+n);return dayStr(x)};
+  const L=[
+   ['Хлеб','','шт',3,3.5,10,true,30,d(2)],['Лепёшка','','шт',2.5,3,10,true,25,d(1)],['Яйца','','шт',1.1,1.4,30,true,120,d(14)],
+   ['Молоко 1 л (пакет)','*','шт',8,10,5,false,14,d(4)],['Кефир 0,5 л','*','шт',5,6.5,4,false,6,d(-1)],['Газировка 1,5 л','*','шт',9,12,6,false,24,d(120)],
+   ['Вода минеральная 0,5 л','*','шт',2,3,12,false,48,d(300)],['Шоколад 90 г','*','шт',9,12,5,false,4,d(180)],['Сок яблочный 1 л','*','шт',11,14,4,false,12,d(150)],
+   ['Сахар','','кг',9,11,10,true,40,''],['Мука 1 сорт','','кг',5,6,20,true,75,''],['Рис девзира','','кг',18,22,10,true,30,''],
+   ['Картофель','','кг',3,4,20,true,60,d(25)],['Лук репчатый','','кг',2.5,3.5,10,true,35,d(30)],['Яблоки','','кг',8,11,5,true,18,d(10)],
+   ['Масло хлопковое (на розлив)','','л',17,20,10,true,40,d(240)],['Молоко на розлив','','л',6,8,5,true,15,d(2)],['Уксус 9%','*','л',6,8,2,false,5,d(400)],
+   ['Клеёнка для стола','','м',14,20,5,false,25,''],['Верёвка бельевая','','м',1,1.5,10,false,50,''],
+   ['Чай зелёный №95 100 г','*','уп',10,13,6,false,3,d(500)],['Макароны 400 г','*','уп',6,8,10,false,30,d(360)],['Салфетки','*','уп',3,4.5,5,false,20,''],['Спички','*','уп',2,3,10,false,8,'']];
+  const sup1={id:uid(),name:'Оптовая база (пример)',phone:''},sup2={id:uid(),name:'Хлебозавод (пример)',phone:''};S.suppliers.push(sup1,sup2);
+  const items0=[];
+  for(const [name,bc,unit,buy,sell,min,fav,qn,exp] of L){const p={id:uid(),name,barcode:bc?ean():'',unit,buy,sell,min,fav,qty:0,def:0,t:now-8*D};S.products.push(p);const b=addBatch(p.id,qn,exp,buy);b.t=now-8*D;items0.push({pid:p.id,qty:qn,price:buy,exp,b:[[b.id,qn]]})}
+  const tot0=r2(items0.reduce((s,i)=>s+i.qty*i.price,0));S.ops.push({id:uid(),type:'in',t:now-8*D,sup:sup1.name,supId:sup1.id,items:items0,total:tot0,paid:r2(tot0-1500),pm:'card'});
+  const P_=n=>S.products.find(x=>x.name===n);
+  const cs=[['Фарход','+992 90 000 00 01'],['Мадина','+992 93 000 00 02'],['Сухроб','']].map(([name,phone])=>{const c={id:uid(),name:name+' (пример)',phone};S.customers.push(c);return c});
+  const sell=(ago,names,pay,cid,paid)=>{const items=names.map(([n,k])=>{const p=P_(n);const r=consume(p.id,k);return {pid:p.id,qty:k,price:p.sell,cost:r.cost,b:r.b}});const o={id:uid(),type:'sale',t:now-ago,items,total:r2(items.reduce((s,i)=>s+i.qty*i.price,0)),pay};if(pay==='debt'){o.cid=cid;o.paid=paid||0}S.ops.push(o);return o};
+  sell(6*D+3*H,[['Хлеб',3],['Сахар',2],['Масло хлопковое (на розлив)',1]],'cash');
+  sell(6*D+H,[['Мука 1 сорт',10],['Рис девзира',2]],'debt',cs[0].id,50);
+  sell(5*D+2*H,[['Картофель',5],['Лук репчатый',2],['Лепёшка',4]],'cash');
+  sell(5*D,[['Газировка 1,5 л',2],['Шоколад 90 г',1]],'card');
+  sell(4*D+4*H,[['Клеёнка для стола',1.5],['Верёвка бельевая',10]],'cash');
+  const s6=sell(4*D,[['Молоко на розлив',2],['Яйца',10],['Хлеб',2]],'cash');
+  sell(3*D+2*H,[['Масло хлопковое (на розлив)',3],['Сахар',5],['Чай зелёный №95 100 г',2]],'debt',cs[1].id);
+  sell(3*D,[['Вода минеральная 0,5 л',6],['Макароны 400 г',2]],'card');
+  sell(2*D+5*H,[['Яблоки',2.5],['Сок яблочный 1 л',1]],'cash');
+  sell(2*D+H,[['Рис девзира',3],['Лук репчатый',1.5],['Картофель',3],['Масло хлопковое (на розлив)',1]],'cash');
+  sell(D+3*H,[['Хлеб',4],['Молоко 1 л (пакет)',2],['Салфетки',1]],'cash');
+  sell(D,[['Мука 1 сорт',5],['Спички',2]],'debt',cs[2].id);
+  sell(5*H,[['Лепёшка',3],['Яйца',10],['Молоко на розлив',1.5]],'cash');
+  sell(3*H,[['Газировка 1,5 л',1],['Шоколад 90 г',1],['Вода минеральная 0,5 л',2]],'card');
+  sell(H,[['Сахар',1.5],['Хлеб',2],['Уксус 9%',0.5]],'cash');
+  {const it=s6.items[1];S.ops.push({id:uid(),type:'ret',t:now-4*D+2*H,src:s6.id,cid:null,items:[{ix:1,pid:it.pid,qty:2,price:it.price,cost:it.cost,b:restore(it.pid,2,it.b)}],total:r2(2*it.price),refund:'cash'})}
+  S.ops.push({id:uid(),type:'pay',t:now-2*D,cid:cs[0].id,total:40,pm:'cash'});
+  {const items=[['Хлеб',20,3,d(2)],['Лепёшка',15,2.5,d(1)]].map(([n,k,pr,ex])=>{const p=P_(n);const b=addBatch(p.id,k,ex,pr);return {pid:p.id,qty:k,price:pr,exp:ex,b:[[b.id,k]]}});
+   S.ops.push({id:uid(),type:'in',t:now-2*D-6*H,sup:sup2.name,supId:sup2.id,items,total:r2(items.reduce((s,i)=>s+i.qty*i.price,0)),paid:0,pm:'cash'})}
+  S.ops.push({id:uid(),type:'spay',t:now-D-H,supId:sup1.id,sup:sup1.name,total:150,pm:'cash'});
+  {const p=P_('Яблоки');const r=consume(p.id,1);S.ops.push({id:uid(),type:'wo',t:now-D-2*H,reason:'Порча',items:[{pid:p.id,qty:1,cost:r.cost,b:r.b}],total:r2(r.cost)})}
+  S.ops.push({id:uid(),type:'exp',t:now-3*D,total:80,cat:'Свет, газ, вода',note:'Свет за неделю',pm:'cash'});
+  S.ops.sort((a,b)=>a.t-b.t);S.demo=true;
+  if(tg()){for(const x of [...S.products,...S.customers,...S.suppliers])if(DEMO_TG[x.name])x.name=DEMO_TG[x.name];for(const o of S.ops){if(o.sup&&DEMO_TG[o.sup])o.sup=DEMO_TG[o.sup];if(o.note==='Свет за неделю')o.note='Барқ барои ҳафта'}}
+  flush();render()}
+ACT.demo=()=>{loadDemo();toast('Пример загружен')};
+ACT.demoReset=async()=>{if(!await ask('Заменить все данные свежим примером?','Заменить'))return;loadDemo();go('pos');toast('Пример загружен заново')};
+
+/* ================= сканер ================= */
+const ZX='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+let zxP=null;
+function addScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=()=>window.ZXing?res(window.ZXing):rej(0);s.onerror=()=>{s.remove();rej(0)};document.head.appendChild(s)})}
+function loadZX(){if(window.ZXing)return Promise.resolve(window.ZXing);return zxP||(zxP=addScript('zxing.min.js').catch(()=>addScript(ZX)).catch(e=>{zxP=null;throw e}))}
+const FMT=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','code_93','itf','codabar','qr_code'];
+let det=null;
+async function detector(){if(det!==null)return det;det=false;try{if('BarcodeDetector' in window){const sup=await BarcodeDetector.getSupportedFormats();const f=FMT.filter(x=>sup.includes(x));if(f.length)det=new BarcodeDetector({formats:f})}}catch(e){}return det}
+const sc={cb:null,cont:false,stream:null,timer:null,zx:null,last:'',lt:0,on:false};
+async function scan(cb,cont){sc.cb=cb;sc.cont=!!cont;sc.last='';sc.on=true;
+  $('#sc').classList.add('on');$('#scIn').value='';$('#scLast').textContent='';$('#scMsg').textContent='Включаю камеру…';
+  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    if(!sc.on){st.getTracks().forEach(t=>t.stop());return}sc.stream=st;
+    const v=$('#scV');v.srcObject=st;await v.play();
+    $('#scMsg').textContent=cont?'Наводите на штрихкоды по очереди — товары добавляются в чек':'Наведите камеру на штрихкод';
+    const d=await detector();
+    if(d){let busy=false;sc.timer=setInterval(async()=>{if(busy||v.readyState<2)return;busy=true;try{const r=await d.detect(v);if(r&&r[0])hit(r[0].rawValue)}catch(e){}busy=false},180)}
+    else{const Z=await loadZX();if(!sc.on)return;sc.zx=new Z.BrowserMultiFormatReader();sc.zx.decodeFromStream(st,v,res=>{if(res)hit(res.getText())})}
+  }catch(e){stopCam();if(sc.on)$('#scMsg').textContent='Камера недоступна. Разрешите доступ к камере в браузере, или сфотографируйте штрихкод, или введите цифры.'}}
+let ac=null;function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1300;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.09)}catch(e){}try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}
+function hit(code){code=String(code).trim();if(!code||!sc.on)return;const now=Date.now();if(code===sc.last&&now-sc.lt<2500)return;sc.last=code;sc.lt=now;beep();
+  if(!sc.cont){const cb=sc.cb;closeScan();cb&&cb(code)}else{const m=sc.cb&&sc.cb(code);if(m&&sc.on)$('#scLast').textContent=m}}
+function stopCam(){clearInterval(sc.timer);sc.timer=null;try{sc.zx&&sc.zx.reset()}catch(e){}sc.zx=null;if(sc.stream){sc.stream.getTracks().forEach(t=>t.stop());sc.stream=null}$('#scV').srcObject=null}
+function closeScan(){const wasCont=sc.cont;sc.on=false;stopCam();$('#sc').classList.remove('on');if(wasCont&&!sheetOn())render()}
+ACT.scClose=closeScan;
+ACT.scOk=()=>{const v=$('#scIn').value.trim();if(!v)return;sc.last='';$('#scIn').value='';hit(v)};
+async function decodeFile(f){$('#scMsg').textContent='Распознаю…';
+  try{const d=await detector();if(d){const bm=await createImageBitmap(f);const r=await d.detect(bm);if(r[0]){sc.last='';return hit(r[0].rawValue)}}
+    else{const Z=await loadZX();const u=URL.createObjectURL(f);try{const r=await new Z.BrowserMultiFormatReader().decodeFromImageUrl(u);if(r){sc.last='';return hit(r.getText())}}finally{URL.revokeObjectURL(u)}}}catch(e){}
+  $('#scMsg').textContent='Штрихкод не распознан. Сфотографируйте ближе и ровнее или введите цифры.'}
+
+/* ================= язык: русский / тоҷикӣ ================= */
+const TG_EX={
+'Этот экран не открылся из-за ошибки.':'Ин экран аз сабаби хато кушода нашуд.','Данные не потеряны. Вернитесь в кассу; если ошибка повторяется, сделайте резервную копию в настройках.':'Маълумот гум нашудааст. Ба касса баргардед; агар хато такрор шавад, дар танзимот нусхаи эҳтиётӣ гиред.','В кассу':'Ба касса',
+'Телефон не даёт сохранить данные. Не закрывайте программу и сделайте резервную копию: Ещё → Настройки. Возможно, браузер в режиме «инкогнито» или память телефона заполнена.':'Телефон имкон намедиҳад маълумот нигоҳ дошта шавад. Барномаро напӯшед ва нусхаи эҳтиётӣ гиред: Дигар → Танзимот. Шояд браузер дар реҷаи «инкогнито» аст ё хотираи телефон пур шудааст.',
+'Программа открыта ещё в одном окне. Закройте лишнее окно, чтобы данные не перезаписались.':'Барнома боз дар як равзана кушода аст. Равзанаи иловагиро пӯшед, то маълумот аз нав навишта нашавад.',
+'Исправить':'Ислоҳ кардан','Исправить остаток':'Ислоҳи бақия','Отменить исправление':'Бекор кардани ислоҳ','Дата':'Сана','Исправлено':'Ислоҳ шуд','Отменить исправление?':'Ислоҳро бекор кунем?','Да, вернуть как было':'Ҳа, мисли пештара','Операция будет восстановлена в прежнем виде.':'Амалиёт ба ҳолати пешина барқарор мешавад.','Восстановлено как было':'Мисли пештара барқарор шуд','Исправьте и проведите заново':'Ислоҳ кунед ва аз нав гузаронед','Сначала закончите или отмените предыдущее исправление':'Аввал ислоҳи қаблиро анҷом диҳед ё бекор кунед',
+'В кассе есть незаконченный чек. Заменить его исправляемым?':'Дар касса чеки нотамом ҳаст. Онро бо чеки ислоҳшаванда иваз кунем?','Есть незаконченный приход. Заменить его исправляемым?':'Воридоти нотамом ҳаст. Онро бо воридоти ислоҳшаванда иваз кунем?',
+'Можно исправить срок годности и количество в этой партии. Изменение количества запишется как корректировка.':'Мӯҳлат ва миқдори ин партияро ислоҳ кардан мумкин аст. Тағйири миқдор ҳамчун ислоҳ сабт мешавад.','Партия исправлена':'Партия ислоҳ шуд','Правка партии':'Ислоҳи партия',
+'Автокопии за последние дни':'Нусхаҳои худкор дар рӯзҳои охир','Автокопии':'Нусхаҳои худкор','Программа сама сохраняет копию один раз в день (последние 7 дней) в памяти телефона. Помогает, если по ошибке что-то стёрли. От поломки телефона не спасает — для этого нужна обычная резервная копия.':'Барнома рӯзе як бор худаш нусха нигоҳ медорад (7 рӯзи охир) дар хотираи телефон. Агар чизеро хато нест карда бошед, кӯмак мекунад. Аз вайроншавии телефон наҷот намедиҳад — барои ин нусхаи эҳтиётии оддӣ лозим аст.',
+'Автокопий пока нет':'Ҳоло нусхаи худкор нест','восстановить':'барқарор кардан','Копия не найдена':'Нусха ёфт нашуд','Без названия':'Беном','Произошла ошибка. Данные сохранены.':'Хато рух дод. Маълумот нигоҳ дошта шуд.',
+'Касса':'Касса','Приход':'Воридот','Товары':'Молҳо','Долги':'Қарзҳо','Ещё':'Дигар','Отчёты':'Ҳисобот','История':'Таърих','Сроки годности':'Мӯҳлати истифода','Списание':'Хориҷкунӣ','Инвентаризация':'Барӯйхатгирӣ','Расходы':'Хароҷот','Настройки':'Танзимот','Мой магазин':'Мағозаи ман','Загрузка…':'Боркунӣ…',
+'Все':'Ҳама','Да':'Ҳа','Нет':'Не','Ок':'Хуб','Готово':'Тайёр','Сброс':'Тоза','Оплата':'Пардохт','Провести':'Гузаронидан','Сохранить':'Нигоҳ доштан','Добавить':'Илова кардан','Удалить':'Нест кардан','Убрать':'Хориҷ кардан','Отмена':'Бекор','Отменить':'Бекор кардан','Очистить':'Тоза кардан','Заменить':'Иваз кардан','Записать':'Сабт кардан','Принять':'Қабул','Оплатить':'Пардохт','Открыть':'Кушодан','Закрыть':'Пӯшидан','Назад':'Бозгашт','Печать':'Чоп','Сканер':'Сканер','Сканировать':'Скан кардан','Списать':'Хориҷ кардан','Поставить':'Гузоштан','Сменить':'Иваз кардан','Восстановить':'Барқарор кардан','Стереть всё':'Ҳамаро нест кардан','Сканер штрихкода':'Сканери штрих-код','Разделы':'Бахшҳо','Больше':'Зиёд','Меньше':'Кам','Количество и цена':'Миқдор ва нарх','Закрыть сканер':'Пӯшидани сканер','Сканировать штрихкод':'Скан кардани штрих-код','Добавить':'Илова кардан','Новый товар':'Моли нав','Сканирую…':'Скан мекунам…',
+'Чек':'Чек','Итого':'Ҳамагӣ','Быстрые товары':'Молҳои зуд','В чек':'Ба чек','Наличные':'Нақд','Карта / перевод':'Корт / интиқол','В долг':'Ба қарз','Наличными':'Нақд','Картой / переводом':'Бо корт / интиқол','На карту':'Ба корт','Уменьшить долг':'Кам кардани қарз','Из кассы наличными':'Аз касса нақд','наличные':'нақд','карта / перевод':'корт / интиқол','в долг':'ба қарз','картой':'бо корт','не из базы':'берун аз база','отменено':'бекор шуд','Оплата':'Пардохт',
+'Покупатель':'Харидор','Поставщик':'Таъминкунанда','Имя':'Ном','Телефон':'Телефон','Название':'Ном','Штрихкод':'Штрих-код','Единица':'Воҳид','Мин. остаток':'Бақияи ҳадди ақал','Цена закупки':'Нархи харид','Цена продажи':'Нархи фурӯш','Цена':'Нарх','Количество':'Миқдор','Причина':'Сабаб','Партия':'Партия','Статья':'Модда','Комментарий':'Шарҳ','Сумма':'Маблағ','Годен до':'Мӯҳлат то','Остаток':'Бақия','Долг':'Қарз','Ценник':'Нархнома','Товар':'Мол','Позиций':'Мавқеъҳо','Имя покупателя':'Номи харидор','или новый покупатель':'ё харидори нав','Телефон нового покупателя':'Телефони харидори нав',
+'шт':'дона','уп':'қуттӣ',
+'Выручка':'Даромад','Чистая прибыль':'Фоидаи соф','Валовая прибыль':'Фоидаи умумӣ','Себестоимость проданного':'Арзиши аслии фурӯхташуда','Списания':'Хориҷкуниҳо','в т.ч. возвраты':'аз он ҷумла бозгардонӣ','Деньги за период':'Пул дар давра','Отдано в долг':'Ба қарз дода шуд','Возвращено долгов':'Қарзи баргашта','Закуплено товара':'Мол харида шуд','Выручка по дням':'Даромад аз рӯи рӯзҳо','Лучшие товары по выручке':'Беҳтарин молҳо аз рӯи даромад','Движение товаров':'Ҳаракати мол','Не продавались за период':'Дар давра фурӯхта нашуданд','Расходы по статьям':'Хароҷот аз рӯи моддаҳо','Склад сейчас':'Анбор ҳозир','По закупке':'Бо нархи харид','По цене продажи':'Бо нархи фурӯш','Продаж за период нет':'Дар давра фурӯш нест','Движений за период нет':'Дар давра ҳаракат нест','Сегодня':'Имрӯз','7 дней':'7 рӯз','30 дней':'30 рӯз','Всё время':'Тамоми вақт','Карта / перевод':'Корт / интиқол',
+'Привез.':'Омад','Продано':'Фурӯхта','Спис.':'Хориҷ','Привезли':'Оварданд','Продали':'Фурӯхтанд','Списали':'Хориҷ карданд','За последние 30 дней':'Дар 30 рӯзи охир','Цена продажи':'Нархи фурӯш',
+'Продажа':'Фурӯш','Возврат от покупателя':'Бозгардонӣ аз харидор','Оплата поставщику':'Пардохт ба таъминкунанда','Оплата долга':'Пардохти қарз','Долг вручную':'Қарзи дастӣ','Корректировка':'Ислоҳ','Расход':'Хароҷот',
+'Продажи':'Фурӯшҳо','Возвраты':'Бозгардониҳо','Приходы':'Воридотҳо','Оплаты долгов':'Пардохти қарзҳо','Оплаты поставщикам':'Пардохт ба таъминкунандагон','Долги вручную':'Қарзҳои дастӣ','Корректировки':'Ислоҳҳо',
+'Заканчиваются':'Тамом мешаванд','Нет в наличии':'Мавҷуд нест','Без штрихкода':'Бе штрих-код','без штрихкода':'бе штрих-код','без срока':'бе мӯҳлат','без телефона':'бе телефон','без поставщика':'бе таъминкунанда',
+'Мне должны':'Ба ман қарздоранд','Я должен поставщикам':'Ман ба таъминкунандагон қарздорам','Покупатели должны вам':'Харидорон ба шумо қарздоранд','Вы должны поставщикам':'Шумо ба таъминкунандагон қарздоред','Вы должны':'Шумо қарздоред',
+'Просрочено':'Мӯҳлаташ гузашта','Истекает за 3 дня':'Дар 3 рӯз тамом мешавад','Через 4–7 дней':'Баъди 4–7 рӯз','Через 8–30 дней':'Баъди 8–30 рӯз','Позже':'Дертар','Просрочен':'Мӯҳлат гузашт',
+'Просрочка':'Мӯҳлат гузашт','Брак':'Нуқсон','Порча':'Вайроншавӣ','Бой':'Шикаст','Недостача':'Камомад','На нужды магазина':'Барои эҳтиёҷоти мағоза','Другое':'Дигар',
+'Аренда':'Иҷора','Свет, газ, вода':'Барқ, газ, об','Зарплата':'Музди меҳнат','Транспорт':'Нақлиёт','Налоги':'Андозҳо','Хозтовары':'Маводи хоҷагӣ',
+'Начальный остаток':'Бақияи аввала','Начальный долг':'Қарзи аввала','Разное':'Гуногун','Удалённый товар':'Моли ҳазфшуда','Свет за неделю':'Барқ барои ҳафта',
+'Сейчас загружен пример данных. Перед работой сотрите его: Ещё → Настройки.':'Ҳозир маълумоти намунавӣ бор шудааст. Пеш аз кор онро нест кунед: Дигар → Танзимот.',
+'Штрихкод или название':'Штрих-код ё ном','+ Товар не из базы':'+ Мол берун аз база','+ Новый товар':'+ Моли нав',
+'Отсканируйте товар или нажмите на быструю кнопку':'Молро скан кунед ё тугмаи зудро пахш кунед','Отсканируйте товар или нажмите на быструю кнопку.':'Молро скан кунед ё тугмаи зудро пахш кунед.',
+'Сначала добавьте товары в разделе «Товары» или через «Приход».':'Аввал дар бахши «Молҳо» ё тавассути «Воридот» мол илова кунед.',
+'Очистить чек?':'Чекро тоза кунем?','Товар не из базы':'Мол берун аз база','Для разовой продажи того, чего нет в списке товаров. Остатки не меняются.':'Барои фурӯши якдафъаинаи чизе, ки дар рӯйхат нест. Бақия тағйир намеёбад.',
+'Название (необязательно)':'Ном (ҳатмӣ нест)','Укажите цену':'Нархро нишон диҳед','У товара нет цены — укажите её':'Мол нарх надорад — нархро нишон диҳед',
+'Оплата картой или переводом через банковское приложение.':'Пардохт бо корт ё интиқол тавассути барномаи бонк.','Получено от покупателя':'Аз харидор гирифта шуд','Оплатил сейчас наличными (если частично)':'Ҳозир нақд пардохт кард (агар қисман)',
+'Провести продажу':'Гузаронидани фурӯш','Выберите или впишите покупателя':'Харидорро интихоб кунед ё нависед','Получено меньше суммы чека':'Камтар аз маблағи чек гирифта шуд','Продажа проведена':'Фурӯш гузаронида шуд',
+'Название фирмы или имя':'Номи ширкат ё ном','В приходе':'Дар воридот','Сумма прихода':'Маблағи воридот','Последние приходы':'Воридоти охирин',
+'Сканируйте товары из накладной по одному. Если штрихкода нет в базе, программа предложит создать товар.':'Молҳоро аз борхат як-як скан кунед. Агар штрих-код дар база набошад, барнома пешниҳод мекунад, ки мол созед.',
+'Добавить в приход':'Ба воридот илова кардан','Убрать из прихода':'Аз воридот хориҷ кардан','Укажите количество':'Миқдорро нишон диҳед','Укажите цену продажи':'Нархи фурӯшро нишон диҳед',
+'Очистить приход?':'Воридотро тоза кунем?','Товары на склад не попадут.':'Мол ба анбор ворид намешавад.','Провести приход':'Гузаронидани воридот','Оплачено поставщику сейчас':'Ҳозир ба таъминкунанда пардохт шуд','не указан':'нишон дода нашудааст',
+'Чтобы записать долг поставщику, укажите поставщика':'Барои сабти қарз ба таъминкунанда, таъминкунандаро нишон диҳед','Приход проведён, остатки обновлены':'Воридот гузаронида шуд, бақия нав шуд','Оплачено полностью':'Пурра пардохт шуд',
+'Поиск по названию или коду':'Ҷустуҷӯ аз рӯи ном ё код','Нет товаров по этому фильтру':'Аз рӯи ин филтр мол нест','Товаров пока нет. Нажмите «+», чтобы добавить первый, или проведите приход.':'Ҳоло мол нест. «+»-ро пахш кунед ё воридот гузаронед.',
+'Заполнить примером для пробы':'Бо намуна пур кардан барои санҷиш','Новый товар':'Моли нав','Например, Молоко 1 л':'Масалан, Шир 1 л','Пусто — товар без штрихкода':'Холӣ — моли бе штрих-код','Создать свой штрихкод для наклейки':'Штрих-коди худро барои часпак сохтан',
+'0 — не следить':'0 — назорат накардан','Быстрая кнопка в кассе':'Тугмаи зуд дар касса','Если товар уже лежит в магазине':'Агар мол аллакай дар мағоза бошад','Сейчас на складе':'Ҳозир дар анбор',
+'Партии на складе':'Партияҳо дар анбор','Последние операции':'Амалиёти охирин','Удалить товар':'Нест кардани мол','Ценник со штрихкодом':'Нархнома бо штрих-код','Введите название':'Номро ворид кунед','Сохранено':'Нигоҳ дошта шуд',
+'Остаток в минусе: продали больше, чем было оприходовано. Проведите приход или инвентаризацию.':'Бақия манфӣ аст: аз воридшуда зиёдтар фурӯхта шуд. Воридот ё барӯйхатгирӣ гузаронед.',
+'История продаж сохранится.':'Таърихи фурӯш нигоҳ дошта мешавад.','Товар удалён':'Мол нест карда шуд','Назад к товару':'Бозгашт ба мол',
+'Распечатайте или сделайте скриншот и распечатайте наклейку. Сканер в программе прочитает этот штрихкод.':'Часпакро чоп кунед ё скриншот гиред ва чоп кунед. Сканери барнома ин штрих-кодро мехонад.',
+'У товара нет штрихкода. Нажмите «Создать свой штрихкод» в карточке товара.':'Мол штрих-код надорад. Дар корти мол «Штрих-коди худро сохтан»-ро пахш кунед.','Печать недоступна — сделайте скриншот':'Чоп дастрас нест — скриншот гиред',
+'Поиск покупателя':'Ҷустуҷӯи харидор','Поиск поставщика':'Ҷустуҷӯи таъминкунанда','Не найдено':'Ёфт нашуд','Ничего не найдено':'Ҳеҷ чиз ёфт нашуд','Создать товар':'Мол сохтан','Покупателей пока нет.':'Ҳоло харидор нест.','Поставщиков пока нет. Они появятся при проведении прихода.':'Ҳоло таъминкунанда нест. Ҳангоми воридот пайдо мешаванд.',
+'Долг появляется при продаже «В долг» или записывается вручную в карточке.':'Қарз ҳангоми фурӯш «Ба қарз» пайдо мешавад ё дар корт дастӣ сабт мешавад.','Долг появляется, если при приходе оплачено не всё.':'Қарз пайдо мешавад, агар ҳангоми воридот пурра пардохт нашуда бошад.',
+'Новый покупатель':'Харидори нав','Новый поставщик':'Таъминкунандаи нав','Принять оплату долга':'Қабули пардохти қарз','Погасить весь долг':'Тамоми қарзро пӯшонидан','Записать долг вручную (без товара)':'Сабти дастии қарз (бе мол)','За что (необязательно)':'Барои чӣ (ҳатмӣ нест)',
+'Уже должен (например, из тетради)':'Аллакай қарздор аст (масалан, аз дафтар)','Сохранить имя и телефон':'Нигоҳ доштани ном ва телефон','Удалить покупателя':'Нест кардани харидор','Удалить покупателя?':'Харидорро нест кунем?','Введите имя':'Номро ворид кунед',
+'Укажите сумму':'Маблағро нишон диҳед','Укажите сумму долга':'Маблағи қарзро нишон диҳед','Оплатить поставщику':'Пардохт ба таъминкунанда','Такой поставщик уже есть':'Чунин таъминкунанда аллакай ҳаст','Оплата поставщику записана':'Пардохт ба таъминкунанда сабт шуд','Взял товар в долг':'Мол ба қарз гирифт','Долг записан':'Қарз сабт шуд','Возврат товара':'Бозгардонии мол','Оплата картой':'Пардохт бо корт',
+'История операций':'Таърихи амалиёт','Все продажи и приходы, возвраты, отмена ошибок':'Ҳамаи фурӯш ва воридот, бозгардонӣ, бекор кардани хатоҳо','Выручка, прибыль, деньги в кассе, движение товаров':'Даромад, фоида, пул дар касса, ҳаракати мол',
+'Ближайшие сроки в порядке':'Мӯҳлатҳои наздик хуб аст','Просрочка, брак, порча':'Мӯҳлат гузашта, нуқсон, вайроншавӣ','Пересчёт товара на полках':'Ҳисоби дубораи мол дар рафҳо','Аренда, свет, зарплата и другое':'Иҷора, барқ, музд ва ғайра','Настройки и резервная копия':'Танзимот ва нусхаи эҳтиётӣ','Пора сделать резервную копию':'Вақти нусхаи эҳтиётӣ гирифтан аст','Закрыть режим владельца':'Пӯшидани реҷаи соҳиб','Режим владельца закрыт':'Реҷаи соҳиб пӯшида шуд',
+'Чистая прибыль':'Фоидаи соф','Расходы':'Хароҷот','Сравните с деньгами в ящике в конце дня.':'Дар охири рӯз бо пули қуттӣ муқоиса кунед.',
+'Себестоимость считается по цене закупки тех партий, которые реально проданы (сначала уходит товар с ближайшим сроком).':'Арзиши аслӣ аз рӯи нархи хариди ҳамон партияҳое ҳисоб мешавад, ки воқеан фурӯхта шуданд (аввал моли мӯҳлаташ наздик меравад).',
+'Операций пока нет':'Ҳоло амалиёт нест','Показаны последние 300 операций.':'300 амалиёти охирин нишон дода шуд.','Возврат товара':'Бозгардонии мол','Оплачено сразу':'Фавран пардохт шуд','Оплачено поставщику':'Ба таъминкунанда пардохт шуд',
+'Остатки, долги и деньги вернутся к состоянию до этой операции. Используйте, если ошиблись.':'Бақия, қарзҳо ва пул ба ҳолати пеш аз ин амалиёт бармегарданд. Агар хато карда бошед, истифода баред.',
+'Сначала отмените возвраты по этому чеку.':'Аввал бозгардониҳои ин чекро бекор кунед.','Часть этого товара уже продана — остаток уйдёт в минус.':'Қисми ин мол аллакай фурӯхта шуд — бақия манфӣ мешавад.','Отменить эту операцию?':'Ин амалиётро бекор кунем?','Операция отменена':'Амалиёт бекор шуд',
+'По этому чеку уже всё возвращено':'Аз ин чек ҳама чиз баргардонида шуд','Укажите, сколько вернули. Товар вернётся на склад.':'Нишон диҳед, ки чӣ қадар баргардонданд. Мол ба анбор бармегардад.','Как вернуть деньги':'Пулро чӣ тавр баргардонем','Оформить возврат':'Сабти бозгардонӣ','Укажите количество для возврата':'Миқдори бозгардониро нишон диҳед',
+'Нет товаров со сроком годности. Срок указывается при приходе товара.':'Моли мӯҳлатдор нест. Мӯҳлат ҳангоми воридот нишон дода мешавад.','Нажмите на партию, чтобы списать её.':'Барои хориҷ кардан партияро пахш кунед.',
+'Какой товар списать?':'Кадом молро хориҷ кунем?','Последние списания':'Хориҷкуниҳои охирин','Найдите товар поиском или сканером. Просроченные партии удобно списывать из раздела «Сроки годности».':'Молро бо ҷустуҷӯ ё сканер ёбед. Партияҳои мӯҳлатгузаштаро аз бахши «Мӯҳлати истифода» хориҷ кардан қулай аст.',
+'Самая старая (автоматически)':'Аз ҳама кӯҳна (худкор)','Списано':'Хориҷ шуд','Найти товар':'Ёфтани мол','Ещё не проверены':'Ҳанӯз санҷида нашудаанд','Все товары проверены':'Ҳамаи молҳо санҷида шуданд','Совпадает':'Мувофиқ аст','Остаток исправлен':'Бақия ислоҳ шуд','Введите количество':'Миқдорро ворид кунед','Количество не может быть отрицательным':'Миқдор манфӣ буда наметавонад',
+'Расходы за 30 дней':'Хароҷот дар 30 рӯз','Например, аренда за декабрь':'Масалан, иҷора барои декабр','Записать расход':'Сабти хароҷот','Расход записан':'Хароҷот сабт шуд',
+'Название магазина':'Номи мағоза','PIN владельца':'PIN-и соҳиб','Это действие доступно только владельцу.':'Ин амал танҳо ба соҳиб дастрас аст.','Неверный PIN':'PIN нодуруст','Убрать PIN':'PIN-ро хориҷ кардан','Убрать PIN?':'PIN-ро хориҷ кунем?','Новый PIN':'PIN-и нав','PIN из 4–6 цифр':'PIN аз 4–6 рақам','PIN — от 4 до 6 цифр':'PIN — аз 4 то 6 рақам','PIN установлен. Запомните его!':'PIN гузошта шуд. Онро дар ёд доред!',
+'PIN установлен. Без него нельзя открыть отчёты, настройки, отменить операцию или удалить товар.':'PIN гузошта шуд. Бе он ҳисобот, танзимот кушодан, амалиётро бекор кардан ё молро нест кардан мумкин нест.',
+'Поставьте PIN, если за кассой стоит продавец: без PIN он не увидит прибыль и не сможет отменять продажи.':'Агар дар касса фурӯшанда истад, PIN гузоред: бе PIN ӯ фоидаро намебинад ва фурӯшро бекор карда наметавонад.',
+'Резервная копия':'Нусхаи эҳтиётӣ','Все данные хранятся только в этом телефоне. Если телефон сломается или очистится браузер, данные пропадут. Делайте копию хотя бы раз в неделю и отправляйте файл себе в Telegram «Избранное».':'Ҳамаи маълумот танҳо дар ҳамин телефон нигоҳ дошта мешавад. Агар телефон вайрон шавад ё браузер тоза шавад, маълумот гум мешавад. Ақаллан ҳафтае як бор нусха гиред ва файлро ба Telegram «Избранное» фиристед.',
+'Скачать файл копии':'Файли нусхаро гирифтан / фиристодан','Скопировать копию текстом':'Нусхаро ҳамчун матн нусхабардорӣ кардан','Восстановить из файла':'Барқарор кардан аз файл','Восстановить из текста':'Барқарор кардан аз матн','Вставьте скопированную копию. Текущие данные будут заменены.':'Нусхаи нусхабардоришударо гузоред. Маълумоти ҷорӣ иваз мешавад.',
+'Данные':'Маълумот','Сейчас загружен пример. Сотрите его перед началом работы.':'Ҳозир намуна бор шудааст. Пеш аз оғози кор онро нест кунед.','Загрузить пример заново':'Намунаро аз нав бор кардан','Стереть все данные':'Нест кардани ҳамаи маълумот','Стереть все товары, продажи и долги?':'Ҳамаи мол, фурӯш ва қарзҳоро нест кунем?','Это нельзя отменить. Сначала сделайте резервную копию.':'Инро бекор кардан мумкин нест. Аввал нусхаи эҳтиётӣ гиред.',
+'Сканировать можно камерой телефона или Bluetooth/USB-сканером: он работает как клавиатура, просто сканируйте на любом экране. После первой загрузки программа работает без интернета.':'Скан кардан мумкин аст бо камераи телефон ё сканери Bluetooth/USB: он мисли клавиатура кор мекунад, дар ҳар экран скан кунед. Пас аз боркунии аввал барнома бе интернет кор мекунад.',
+'Данные восстановлены':'Маълумот барқарор шуд','Данные стёрты':'Маълумот нест карда шуд','Это не похоже на копию':'Ин ба нусха монанд нест','Заменить все данные свежим примером?':'Ҳамаи маълумотро бо намунаи нав иваз кунем?','Пример загружен':'Намуна бор шуд','Пример загружен заново':'Намуна аз нав бор шуд',
+'Не удалось скопировать':'Нусхабардорӣ нашуд','Не удалось сохранить данные':'Маълумот нигоҳ дошта нашуд','Скачать не получилось — используйте «Скопировать»':'Гирифтан нашуд — «Нусхабардорӣ»-ро истифода баред','Файл копии сохранён в «Загрузки»':'Файли нусха дар «Боркуниҳо» нигоҳ дошта шуд','Скопировано. Вставьте текст в Telegram «Избранное»':'Нусхабардорӣ шуд. Матнро ба Telegram «Избранное» гузоред',
+'Товар не найден':'Мол ёфт нашуд','Добавить товар':'Илова кардани мол','Товар с таким штрихкодом не найден':'Моли бо чунин штрих-код ёфт нашуд',
+'Включаю камеру…':'Камераро фаъол мекунам…','Наведите камеру на штрихкод':'Камераро ба штрих-код равона кунед','Наводите на штрихкоды по очереди — товары добавляются в чек':'Ба штрих-кодҳо навбат ба навбат равона кунед — мол ба чек илова мешавад','Или введите цифры штрихкода':'Ё рақамҳои штрих-кодро ворид кунед','Сфотографировать штрихкод':'Аксбардории штрих-код','Распознаю…':'Мешиносам…',
+'Камера недоступна. Разрешите доступ к камере в браузере, или сфотографируйте штрихкод, или введите цифры.':'Камера дастрас нест. Дар браузер ба камера иҷозат диҳед, ё штрих-кодро акс гиред, ё рақамҳоро ворид кунед.','Штрихкод не распознан. Сфотографируйте ближе и ровнее или введите цифры.':'Штрих-код шинохта нашуд. Наздиктар ва ростар акс гиред ё рақамҳоро ворид кунед.',
+'Фарход (пример)':'Фарҳод (намуна)','Мадина (пример)':'Мадина (намуна)','Сухроб (пример)':'Суҳроб (намуна)','Оптовая база (пример)':'Анбори яклухт (намуна)','Хлебозавод (пример)':'Заводи нон (намуна)','— выберите —':'— интихоб кунед —','Язык':'Забон','Наценка':'Иловапулӣ','Списать:':'Хориҷ кардан:',
+};
+const TG_PH=[
+['Исправление чека от ','Ислоҳи чек аз '],['Исправление прихода от ','Ислоҳи воридот аз '],['. Измените товары и проведите заново.','. Молҳоро тағйир диҳед ва аз нав гузаронед.'],['. Измените строки и проведите заново.','. Сатрҳоро тағйир диҳед ва аз нав гузаронед.'],['Исправить: ','Ислоҳ: '],['Партия: ','Партия: '],
+['Взял в долг (оплатил ','Ба қарз гирифт (пардохт '],['Останется долг поставщику: ','Қарз ба таъминкунанда мемонад: '],['По этому чеку есть возвраты на ','Аз ин чек бозгардонӣ ҳаст ба маблағи '],['Нельзя списать больше остатка (','Аз бақия зиёд хориҷ кардан мумкин нест ('],['Этот штрихкод уже у товара «','Ин штрих-код аллакай дар моли «'],['Заменить данные копией (','Маълумотро бо нусха иваз кунем ('],
+['партий истекают в течение недели','партия дар давоми ҳафта тамом мешавад'],['Поставщиков с долгом: ','Таъминкунандагон бо қарз: '],['Фактически на полке, ','Дар раф воқеан, '],['Сумма больше долга (','Маблағ аз қарз зиёд аст ('],['Цена закупки за ','Нархи харид барои '],['сейчас на складе ','ҳозир дар анбор '],['Проверено сегодня','Имрӯз санҷида шуд'],['Последняя копия: ','Нусхаи охирин: '],
+['склад по закупке ','анбор бо нархи харид '],[' по закупочной цене',' бо нархи харид'],['Оплата принята: ','Пардохт қабул шуд: '],['Возврат оформлен: ','Бозгардонӣ сабт шуд: '],['Отменить продажу','Бекор кардани фурӯш'],['Отменить операцию','Бекор кардани амалиёт'],['Провести приход на ','Гузаронидани воридот ба маблағи '],
+['Количество, ','Миқдор, '],['Пора заказать: ','Вақти фармоиш: '],['Долг записан: ','Қарз сабт шуд: '],['Штрихкода ','Штрих-коди '],[' ещё нет в базе.',' ҳанӯз дар база нест.'],['можно вернуть ','метавон баргардонд '],['Расхождение: ','Фарқият: '],['ещё не делали','ҳанӯз накардаед'],['К возврату: ','Барои бозгардонӣ: '],
+['Не хватает: ','Намерасад: '],['средний чек ','чеки миёна '],['Приход на ','Воридот ба маблағи '],['на складе ','дар анбор '],['Должников: ','Қарздорон: '],['Списать: ','Хориҷ кардан: '],['переплата ','аз ҳад зиёд пардохт '],['Копия от ','Нусха аз '],['Цена за ','Нарх барои '],['Сдача: ','Пули бозгашт: '],['В долг: ','Ба қарз: '],['Сумма: ','Маблағ: '],
+['(отменена)','(бекор шуд)'],[' операций)?',' амалиёт)?'],[' товаров, ',' мол, '],['» нет цены','» нарх надорад'],['Удалить «','Нест кардани «'],['оплачено ','пардохт шуд '],['куплено ','харида шуд '],['возврат ','бозгардонӣ '],['Выручка ','Даромад '],['Наценка ','Иловапулӣ '],['Сумма ','Маблағ '],
+[' сдача ',' пули бозгашт '],['итого ','ҳамагӣ '],['закуп ','харид '],['чеков ','чекҳо '],['(долг ','(қарз '],['У «','Мол «'],[' из ',' аз '],[' поз.',' мавқеъ'],
+['Долг появляется, если при приходе оплачено не всё.','Қарз пайдо мешавад, агар ҳангоми воридот пурра пардохт нашуда бошад.'],['Долг появляется при продаже «В долг» или записывается вручную в карточке.','Қарз ҳангоми фурӯш «Ба қарз» пайдо мешавад ё дар корт дастӣ сабт мешавад.'],
+['возврат наличные','бозгардонӣ нақд'],['возврат карта / перевод','бозгардонӣ корт / интиқол'],['возврат в долг','бозгардонӣ ба қарз'],['продажа ','фурӯш '],['На складе ','Дар анбор '],['По программе: ','Аз рӯи барнома: '],
+['«Наличные» — сколько наличных прибавилось в кассе: продажи и долги минус возвраты, оплаты поставщикам и расходы наличными.','«Нақд» — чӣ қадар пули нақд дар касса зиёд шуд: фурӯш ва қарзҳои баргашта минуси бозгардонӣ, пардохт ба таъминкунандагон ва хароҷоти нақд.'],
+['Сравните с деньгами в ящике в конце дня.','Дар охири рӯз бо пули қуттӣ муқоиса кунед.'],
+].sort((x,y)=>y[0].length-x[0].length);
+const TG_RX=[[/(\d+) товаров/g,'$1 мол'],[/(^|\s)до (\d)/g,'$1то $2'],[/годен до /g,'мӯҳлат то '],[/(\d+) дн\./g,'$1 р.'],[/^долг /,'қарз '],[/(^|[\s,(\/])шт(?=$|[\s,.)])/g,'$1дона'],[/(^|[\s,(\/])уп(?=$|[\s,.)])/g,'$1қуттӣ'],[/Сейчас на складе/g,'Ҳозир дар анбор'],[/Оплата(?= картой)/g,'Пардохт'],[/картой/g,'бо корт']];
+const DEMO_TG={'Хлеб':'Нони хиштӣ','Лепёшка':'Нони тоқӣ','Яйца':'Тухм','Молоко 1 л (пакет)':'Шир 1 л (бастаӣ)','Кефир 0,5 л':'Кефир 0,5 л','Газировка 1,5 л':'Нӯшокии газдор 1,5 л','Вода минеральная 0,5 л':'Оби минералӣ 0,5 л','Шоколад 90 г':'Шоколад 90 г','Сок яблочный 1 л':'Шарбати себ 1 л','Сахар':'Шакар','Мука 1 сорт':'Орди навъи 1','Рис девзира':'Биринҷи девзира','Картофель':'Картошка','Лук репчатый':'Пиёз','Яблоки':'Себ','Масло хлопковое (на розлив)':'Равғани пахта (кашида)','Молоко на розлив':'Шири кашида','Уксус 9%':'Сирко 9%','Клеёнка для стола':'Клеёнкаи миз','Верёвка бельевая':'Ресмони ҷомашӯӣ','Чай зелёный №95 100 г':'Чойи кабуд №95 100 г','Макароны 400 г':'Макарон 400 г','Салфетки':'Салфетка','Спички':'Гӯгирд','Фарход (пример)':'Фарҳод (намуна)','Мадина (пример)':'Мадина (намуна)','Сухроб (пример)':'Суҳроб (намуна)','Оптовая база (пример)':'Анбори яклухт (намуна)','Хлебозавод (пример)':'Заводи нон (намуна)'};
+const tg=()=>S.lang==='tg';
+function trSeg(s){if(TG_EX[s]!=null)return TG_EX[s];let r=s;for(const [a,b] of TG_PH)if(r.includes(a))r=r.split(a).join(b);for(const [re,b] of TG_RX)r=r.replace(re,b);return r}
+function trText(s){const m=s.match(/^(\s*)([\s\S]*?)(\s*)$/);const core=m[2];if(!core||!/[А-Яа-яЁё]/.test(core))return s;
+  let out=TG_EX[core]!=null?TG_EX[core]:core.includes(' · ')?core.split(' · ').map(trSeg).join(' · '):trSeg(core);return m[1]+out+m[3]}
+const skip=el=>!el||el.closest('[translate=no],script,style,textarea');
+function trNode(t){if(skip(t.parentElement))return;const v=trText(t.nodeValue);if(v!==t.nodeValue)t.nodeValue=v}
+function trAttrs(el){for(const a of ['placeholder','aria-label']){const v=el.getAttribute&&el.getAttribute(a);if(v&&!el.closest('[translate=no]')){const n=trText(v);if(n!==v)el.setAttribute(a,n)}}}
+function trTree(n){if(n.nodeType===3)return trNode(n);if(n.nodeType!==1||skip(n))return;trAttrs(n);n.querySelectorAll('[placeholder],[aria-label]').forEach(trAttrs);
+  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())trNode(t)}
+const mo=new MutationObserver(ms=>{if(!tg())return;for(const m of ms){if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes')trAttrs(m.target);else m.addedNodes.forEach(trTree)}mo.takeRecords()});
+mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label']});
+function applyLang(){document.documentElement.lang=tg()?'tg':'ru';if(tg()){trTree(document.body);mo.takeRecords()}}
+function flushNow(){return new Promise(r=>{if(db){try{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(S,'state');tx.oncomplete=tx.onerror=tx.onabort=()=>r();return}catch(e){}}try{localStorage.setItem('shop-uchet',JSON.stringify(S))}catch(e){}r()})}
+ACT.lang=async k=>{if(S.lang===k)return;S.lang=k;await flushNow();location.reload()};
+const langChips=()=>`<div class="card"><div class="sub" style="margin-bottom:8px">Язык / Забон</div><div class="chips" style="margin:0">${[['ru','Русский'],['tg','Тоҷикӣ']].map(([k,l])=>`<button class="chip" translate="no" data-a="lang" data-id="${k}" aria-pressed="${(S.lang||'ru')===k}">${l}</button>`).join('')}</div></div>`;
+
+/* ================= события ================= */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=ACT[el.dataset.a];if(f){e.preventDefault();f(el.dataset.id,el)}});
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.i,s=scr();
+  if(k==='q'){q=t.value;if(s==='prod')$('#plist').innerHTML=plist();else if(s==='debt')$('#clist').innerHTML=clist();else if($('#res'))$('#res').innerHTML=results(q)}
+  else if(k==='sup'){S.draft.sup=t.value;save()}
+  else if(k==='shop'){S.shop=t.value;save();$('#shop').textContent=S.shop}
+  else if(k==='got'||k==='pd')updChg();
+  else if(k==='ipd')updIpl();
+  if(t.id==='qv'||t.id==='qp')updQs();
+  if(['lQ','lB','lS'].includes(t.id))updLine();
+  if(t.id==='iF')updInv();
+  if(t.dataset.rx!=null){const e2=$('#rts');if(e2)e2.textContent='К возврату: '+money(retSum())}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='scF'&&t.files[0]){decodeFile(t.files[0]);t.value=''}
+  if(t.id==='bkF'&&t.files[0]){const r=new FileReader();r.onload=()=>restoreFrom(r.result);r.readAsText(t.files[0]);t.value=''}});
+let kb='',kt=0;
+document.addEventListener('keydown',e=>{const t=e.target;
+  if(e.key==='Enter'&&t.id==='scIn'){e.preventDefault();ACT.scOk();return}
+  if(e.key==='Enter'&&t.id==='pinIn'){e.preventDefault();ACT.pinOk();return}
+  if(e.key==='Enter'&&t.dataset&&t.dataset.i==='q'){e.preventDefault();const v=t.value.trim();if(!v)return;
+    if(byCode(v)||/^\d{6,}$/.test(v)){q='';t.value='';if($('#res'))$('#res').innerHTML='';onCode(v);return}
+    const m=match(v);if(m.length===1){t.value='';pick(m[0].id)}return}
+  if(e.key==='Escape'){if(sc.on)closeScan();else if(sheetOn())ACT.close();return}
+  if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement&&document.activeElement.tagName)||sc.on||sheetOn())return;
+  const now=Date.now();if(now-kt>100)kb='';kt=now;
+  if(e.key==='Enter'){if(kb.length>=4)onCode(kb);kb='';return}
+  if(e.key.length===1)kb+=e.key});
+
+$('#nav').innerHTML=[['pos','Касса','cart'],['in','Приход','box'],['prod','Товары','list'],['debt','Долги','users'],['more','Ещё','more']].map(([k,l,i])=>`<button data-a="tab" data-id="${k}">${ico(i)}<span>${l}</span>${k==='more'?'<span class="badge" id="bdg" hidden></span>':''}</button>`).join('');
+(async()=>{await load();if(!S.lang)S.lang=/^tg/i.test(navigator.language||'')?'tg':'ru';if(window.top!==window&&!S.products.length&&!S.ops.length&&!S.wiped)loadDemo();render();applyLang();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+  try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})();
+window.addEventListener('error',()=>{try{flush()}catch(e){}toast('Произошла ошибка. Данные сохранены.')});
+window.addEventListener('unhandledrejection',()=>{try{flush()}catch(e){}});
+try{if(window.top===window){const bc=new BroadcastChannel('shop-uchet');bc.onmessage=e=>{if(e.data==='hi')bc.postMessage('here');if(e.data==='here'||e.data==='hi'){if(!otherTab){otherTab=true;render()}}};bc.postMessage('hi')}}catch(e){}
+/* для автотестов */
+window.__shop={get S(){return S},consume,addBatch,restore,unload,voidOp,custBal,supBal,stats,bsum};
+}
+</script>
+</body>
+</html>
