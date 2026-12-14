@@ -13,15 +13,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#e9eaec;--card:#fff;--ink:#111214;--mut:#5f646b;--line:#d6d8dc;--acc:#ff4f00;--ok:#11804a;--bad:#cf2a1d;--warn:#b36b00}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141517;--card:#1e2024;--ink:#f0f1f2;--mut:#9ba1a9;--line:#2e3136;--ok:#3fcf86;--bad:#ff6b5e;--warn:#f2b13c}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#141517;--card:#1e2024;--ink:#f0f1f2;--mut:#9ba1a9;--line:#2e3136;--ok:#3fcf86;--bad:#ff6b5e;--warn:#f2b13c}
 :root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -103,6 +101,13 @@ tr:last-child td{border-bottom:0}
 #sc input{background:#222;border-color:#3a3a3a;color:#fff}
 #scMsg{font-size:14px;color:#ddd}#scLast{font-weight:600;color:#ffb38f;min-height:1.2em}
 #sc .btn{background:#222;border-color:#3a3a3a;color:#fff}#sc .btn.p{background:var(--acc);border-color:var(--acc)}
+#ob{position:fixed;inset:0;z-index:35;background:var(--bg);overflow:auto;display:none;padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}#ob.on{display:block}
+#ob .in{max-width:560px;margin:0 auto}#ob h1{font-size:30px;line-height:1.1;margin:8px 0 10px}.logo{width:64px;height:64px;border-radius:16px;background:var(--acc);display:grid;place-items:center;color:#fff}
+.logo svg{width:36px;height:36px}.bigbtn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px;margin-bottom:10px;font-size:18px;font-weight:600;cursor:pointer}.bigbtn span{display:block;font-size:14px;font-weight:400;color:var(--mut);margin-top:2px}
+.pol{background:var(--card);border-radius:14px;padding:14px 16px;font-size:15px}.pol h3{font-size:16px;margin:14px 0 4px}.pol p,.pol li{margin:4px 0}.pol ul{padding-left:20px;margin:4px 0}
+.chk{display:flex;gap:12px;align-items:flex-start;font-size:16px;color:var(--ink);margin:14px 0}.chk input{width:24px;min-height:24px;flex:none;margin-top:1px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}.steps li{counter-increment:s;position:relative;padding:10px 0 10px 42px;border-bottom:1px solid var(--line)}.steps li:last-child{border:0}.steps li::before{content:counter(s);position:absolute;left:0;top:9px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.steps b{display:block}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;font-size:15px;text-align:center}
 #toast.on{opacity:1}
 @media print{body>*:not(#sh){display:none!important}#sh .bg,.grab,.shx,#shp .btn,#shp h2,#shp .sub{display:none!important}#shp{position:static;max-height:none;background:#fff;padding:0}.label{border:1px solid #000}}
@@ -120,6 +125,7 @@ tr:last-child td{border-bottom:0}
 <div class="row"><input id="scIn" inputmode="numeric" placeholder="Или введите цифры штрихкода" enterkeyhint="go"><button class="btn p" data-a="scOk">Ок</button></div>
 <label class="btn w" for="scF" style="display:grid;place-items:center;margin:0;color:#fff;font-size:16px">Сфотографировать штрихкод</label><input id="scF" type="file" accept="image/*" capture="environment" hidden>
 </div></div>
+<div id="ob" role="dialog" aria-modal="true" translate="no"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -149,7 +155,7 @@ const chips=(act,list,cur)=>`<div class="chips" role="group">${list.map(([k,l])=
 const setChips=(act,k)=>document.querySelectorAll(`[data-a=${act}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===k));
 
 /* ================= хранение ================= */
-const blank=()=>({v:2,shop:'Мой магазин',products:[],batches:[],ops:[],customers:[],suppliers:[],seq:1,draft:{sup:'',lines:[]},cart:[],inv:null,lastBk:0,demo:false,pin:'',wiped:false,lang:''});
+const blank=()=>({v:2,shop:'Мой магазин',products:[],batches:[],ops:[],customers:[],suppliers:[],seq:1,draft:{sup:'',lines:[]},cart:[],inv:null,lastBk:0,demo:false,pin:'',wiped:false,lang:'',policyV:0,camOk:0,hideInst:0,obLang:0});
 let S=blank(),db=null,saveT,storeOk=true,otherTab=false;
 function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open('shop-uchet',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 async function load(){
@@ -253,7 +259,7 @@ function render(){
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.id===tab));
   const n=expSoon().length+lowList().length,bd=$('#bdg');bd.textContent=n;bd.hidden=!n;
   let html;try{html=V[scr()]()}catch(e){console.error(e);html=`<div class="card"><div class="nm" style="color:var(--bad)">Этот экран не открылся из-за ошибки.</div><p class="sub">Данные не потеряны. Вернитесь в кассу; если ошибка повторяется, сделайте резервную копию в настройках.</p><button class="btn w" data-a="tab" data-id="pos">В кассу</button></div>`}
-  $('#main').innerHTML=warnBar()+html+'<p class="made" translate="no">made by Vaysiddin · Telegram: VaysRahmatov</p>';
+  $('#main').innerHTML=warnBar()+html+`<p class="made" translate="no">${tg()?'Таҳиягар: Раҳматов В.':'Разработчик: Рахматов В.'} · Telegram: VaysRahmatov</p>`;
 }
 function warnBar(){let w='';if(!storeOk)w+='<div class="note" style="background:var(--bad)">Телефон не даёт сохранить данные. Не закрывайте программу и сделайте резервную копию: Ещё → Настройки. Возможно, браузер в режиме «инкогнито» или память телефона заполнена.</div>';
   if(otherTab)w+='<div class="note" style="background:var(--warn)">Программа открыта ещё в одном окне. Закройте лишнее окно, чтобы данные не перезаписались.</div>';return w}
@@ -292,20 +298,21 @@ ACT.pick=id=>pick(id);
 ACT.tab=id=>go(id);
 ACT.sub=id=>(id==='rep'||id==='set')?owner(()=>go('more',id)):go('more',id);
 ACT.back=()=>go('more');
-ACT.scanGo=()=>scan(onCode);
+ACT.scanGo=()=>camGate(()=>scan(onCode));
 ACT.newFromQ=()=>{const v=q.trim(),t=scr(),cb=t==='prod'?null:x=>pick(x.id);/^\d{4,}$/.test(v)?prodSheet(null,v,cb):prodSheet(null,'',cb,v)};
 ACT.newProd=()=>prodSheet(null,'',scr()==='prod'?null:x=>pick(x.id));
 
 /* ================= КАССА ================= */
 V.pos=()=>{const cart=S.cart,quick=live().filter(p=>p.fav).slice(0,30);
   return `${S.fix&&S.fix.type==='sale'?`<div class="note" style="background:var(--ink);color:var(--bg)">Исправление чека от ${ftime(S.fix.t)}. Измените товары и проведите заново. <button class="chip" data-a="fixCancel" style="margin-top:6px">Отменить исправление</button></div>`:''}${S.demo?'<div class="note">Сейчас загружен пример данных. Перед работой сотрите его: Ещё → Настройки.</div>':''}
-  ${searchRow('Штрихкод или название','scanPos')}
+  ${instBanner()}${searchRow('Штрихкод или название','scanPos')}
   <div id="res">${results(q)}</div>
   ${quick.length?`<div class="sec">Быстрые товары</div><div class="quick">${quick.map(p=>`<button data-a="pick" data-id="${p.id}">${N(p.name)}<span>${money(p.sell)}${p.unit!=='шт'?' / '+p.unit:''}</span></button>`).join('')}</div>`:''}
   <div class="row" style="margin:4px 0 0"><div class="sec grow" style="margin:12px 2px 8px">Чек${cart.length?' · '+cart.length+' поз.':''}</div><button class="chip" data-a="free">+ Товар не из базы</button></div>
   ${cart.length?`<div class="list">${cart.map((c,i)=>{const p=P(c.pid);const u=p?p.unit:'шт';return `<div class="it"><div class="grow"><div class="nm">${esc(p?p.name:c.name)}</div><div class="sub">${money(c.price)} × ${qf(c.qty,u)} = <b>${money(c.price*c.qty)}</b>${p&&c.qty>p.qty?` · <span style="color:var(--bad)">на складе ${qf(p.qty,u)}</span>`:''}${!p?' · не из базы':''}</div></div><div class="qty"><button data-a="cm" data-id="${i}" aria-label="Меньше">−</button><button class="v" data-a="cq" data-id="${i}" aria-label="Количество и цена">${r3(c.qty)}</button><button data-a="cp" data-id="${i}" aria-label="Больше">+</button></div></div>`}).join('')}</div>
   <div class="paybar"><div class="row"><div class="grow"><div class="sub">Итого</div><div class="big">${money(cartTotal())}</div></div><button class="btn" data-a="clearCart">Сброс</button><button class="btn p" data-a="pay">Оплата</button></div></div>`
-  :`<div class="empty card">Отсканируйте товар или нажмите на быструю кнопку${live().length?'':'.<br>Сначала добавьте товары в разделе «Товары» или через «Приход».'}</div>`}`};
+  :live().length?`<div class="empty card">Отсканируйте товар или нажмите на быструю кнопку</div>`:`<div class="card"><div class="nm" style="font-size:18px">Первые шаги</div><p class="sub" style="margin:4px 0 10px">Товаров пока нет. Добавьте их одним из способов:</p><button class="btn p w" data-a="tab" data-id="in">Принять товар от поставщика (Приход)</button><button class="btn w mt" data-a="goNewProd">Добавить товар вручную</button><button class="btn w mt" data-a="help">Как пользоваться программой</button></div>`}`};
+ACT.goNewProd=()=>{go('prod');prodSheet(null,'',null)};
 function addCart(pid,silent){const p=P(pid);if(!p)return;const w=p.unit==='кг'||p.unit==='л'||p.unit==='м';let i=S.cart.findIndex(x=>x.pid===pid);
   if(i<0){S.cart.push({pid,qty:1,price:p.sell||0});i=S.cart.length-1}else if(!w)S.cart[i].qty=r3(S.cart[i].qty+1);
   save();q='';if(tab==='pos'&&!sub)render();
@@ -317,7 +324,7 @@ ACT.cm=i=>setQty(+i,r3(S.cart[+i].qty-1));
 ACT.cp=i=>setQty(+i,r3(S.cart[+i].qty+1));
 ACT.cq=i=>{const c=S.cart[+i];const p=P(c.pid);qtySheet(p?p.name:c.name,c.qty,p?p.unit:'шт',(v,pr)=>{if(pr!=null&&pr>=0&&S.cart[+i])S.cart[+i].price=r2(pr);setQty(+i,v)},c.price)};
 ACT.clearCart=async()=>{if(await ask('Очистить чек?','Очистить')){S.cart=[];save();render()}};
-ACT.scanPos=()=>scan(code=>{const p=byCode(code);if(!p){closeScan();onCode(code);return}addCart(p.id,true);return `+ ${p.name} · итого ${money(cartTotal())}`},true);
+ACT.scanPos=()=>camGate(()=>scan(code=>{const p=byCode(code);if(!p){closeScan();onCode(code);return}addCart(p.id,true);return `+ ${p.name} · итого ${money(cartTotal())}`},true));
 ACT.free=()=>sheet(`<h2>Товар не из базы</h2><p class="sub">Для разовой продажи того, чего нет в списке товаров. Остатки не меняются.</p>
   <label for="frN">Название (необязательно)</label><input id="frN" placeholder="Разное">
   <div class="g2"><div><label for="frP">Цена</label><input id="frP" inputmode="decimal"></div><div><label for="frQ">Количество</label><input id="frQ" inputmode="decimal" value="1"></div></div>
@@ -429,8 +436,8 @@ function prodSheet(id,code,then,name){const p=id?P(id):null;editId=id;prodCb=the
   ${p.qty<0?'<p class="sub" style="color:var(--bad)">Остаток в минусе: продали больше, чем было оприходовано. Проведите приход или инвентаризацию.</p>':''}`:''}
   <label for="fN">Название</label><input id="fN" value="${esc(p?p.name:name)}" placeholder="Например, Молоко 1 л">
   <label for="fB">Штрихкод</label><div class="row"><input id="fB" inputmode="numeric" value="${esc(p?p.barcode:code)}" placeholder="Пусто — товар без штрихкода"><button class="ib" data-a="fScan" aria-label="Сканировать штрихкод">${ico('scan')}</button></div>
-  <button class="btn w mt" data-a="fGen">Создать свой штрихкод для наклейки</button>
-  <div class="g2"><div><label for="fU">Единица</label><select id="fU">${UNITS.map(u=>`<option value="${u}" ${u===(p?p.unit:'шт')?'selected':''}>${u}</option>`).join('')}</select></div><div><label for="fM">Мин. остаток</label><input id="fM" inputmode="decimal" value="${p&&p.min?p.min:''}" placeholder="0 — не следить"></div></div>
+  <button class="btn w mt" data-a="fGen">Нет штрихкода? Создать для наклейки</button>
+  <div class="g2"><div><label for="fU">Единица</label><select id="fU">${UNITS.map(u=>`<option value="${u}" ${u===(p?p.unit:'шт')?'selected':''}>${u}</option>`).join('')}</select></div><div><label for="fM">Предупредить, когда останется</label><input id="fM" inputmode="decimal" value="${p&&p.min?p.min:''}" placeholder="например, 5"></div></div>
   <div class="g2"><div><label for="fBy">Цена закупки</label><input id="fBy" inputmode="decimal" value="${p&&p.buy?p.buy:''}"></div><div><label for="fS">Цена продажи</label><input id="fS" inputmode="decimal" value="${p&&p.sell?p.sell:''}"></div></div>
   <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;margin-top:14px"><input type="checkbox" id="fF" style="width:22px;min-height:22px;flex:none" ${(p?p.fav:!code)?'checked':''}> Быстрая кнопка в кассе</label>
   ${start?`<div class="sec">Если товар уже лежит в магазине</div><div class="g2"><div><label for="fQ">Сейчас на складе</label><input id="fQ" inputmode="decimal" placeholder="0"></div><div><label for="fE">Годен до</label><input id="fE" type="date"></div></div>`:''}
@@ -452,7 +459,7 @@ ACT.bSave=()=>{const b=S.batches.find(x=>x.id===curB);const p=P(b.pid);const nq=
   if(d!==0){b.qty=nq;recalc(p.id);addOp({type:'adj',note:'Правка партии',items:[{pid:p.id,qty:d,cost:b.buy,b:[[b.id,Math.abs(d)]]}],total:r2(d*b.buy)})}
   save();toast('Партия исправлена');render();prodSheet(p.id)};
 ACT.fGen=()=>{$('#fB').value=ean();save()};
-ACT.fScan=()=>scan(c=>{$('#fB').value=c});
+ACT.fScan=()=>camGate(()=>scan(c=>{$('#fB').value=c}));
 ACT.fSave=()=>{const name=$('#fN').value.trim();if(!name)return toast('Введите название');const bc=$('#fB').value.trim();
   const dup=bc&&live().find(x=>x.barcode===bc&&x.id!==editId);if(dup)return toast('Этот штрихкод уже у товара «'+dup.name+'»');
   const d={name,barcode:bc,unit:$('#fU').value,min:num($('#fM').value),buy:r2(num($('#fBy').value)),sell:r2(num($('#fS').value)),fav:$('#fF').checked};
@@ -535,6 +542,7 @@ V.more=()=>{const ex=expSoon(),low=lowList(),old=!S.lastBk||Date.now()-S.lastBk>
   const items=[['rep','Отчёты'+(lk?' · нужен PIN':''),'Выручка, прибыль, деньги в кассе, движение товаров'],['ops','История операций','Все продажи и приходы, возвраты, отмена ошибок'],['exp','Сроки годности',ex.length?ex.length+' партий истекают в течение недели':'Ближайшие сроки в порядке'],['wo','Списание','Просрочка, брак, порча'],['inv','Инвентаризация','Пересчёт товара на полках'],['exps','Расходы','Аренда, свет, зарплата и другое'],['set','Настройки и резервная копия'+(lk?' · нужен PIN':''),old?'Пора сделать резервную копию':'Копия от '+ftime(S.lastBk)]];
   return `${langChips()}${low.length?`<button class="card it" style="border-radius:14px;margin-bottom:12px;display:block" data-a="lowGo"><div class="nm" style="color:var(--warn)">Пора заказать: ${low.length}</div><div class="sub">${low.slice(0,6).map(p=>N(p.name)+' ('+qf(p.qty,p.unit)+')').join(', ')}${low.length>6?'…':''}</div></button>`:''}
   <div class="list">${items.map(([k,t,s])=>`<button class="it" data-a="sub" data-id="${k}"><div class="grow"><div class="nm">${t}</div><div class="sub" style="${(k==='exp'&&ex.length)||(k==='set'&&old)?'color:var(--bad)':''}">${s}</div></div><span aria-hidden="true" style="color:var(--mut);font-size:22px">›</span></button>`).join('')}</div>
+  <div class="list"><button class="it" data-a="help"><div class="grow nm">Как пользоваться</div><span aria-hidden="true" style="color:var(--mut);font-size:22px">›</span></button><button class="it" data-a="policy"><div class="grow nm">Политика конфиденциальности</div><span aria-hidden="true" style="color:var(--mut);font-size:22px">›</span></button><button class="it" data-a="about"><div class="grow nm">О программе</div><span aria-hidden="true" style="color:var(--mut);font-size:22px">›</span></button></div>
   ${S.pin&&isOwner()?'<button class="btn w" data-a="lock">Закрыть режим владельца</button>':''}`};
 ACT.lowGo=()=>{pf='low';go('prod')};
 
@@ -559,8 +567,9 @@ V.rep=()=>{const s=since(rp),r=stats(s);const k=(l,v,c)=>`<div><span class="sub"
   const dead=rp==='d'?[]:a.filter(p=>p.qty>0&&!mv.find(x=>x.p.id===p.id&&x.m.sold>0)).slice(0,12);
   const L=(l,v,c,cls)=>`<div class="${cls||''}"><span>${l}</span><b style="${c?'color:'+c:''}">${v}</b></div>`;
   return `${chips('rp',[['d','Сегодня'],['w','7 дней'],['m','30 дней'],['all','Всё время']],rp)}
-  <div class="card"><div class="sub">Чистая прибыль</div><div class="big" style="color:${r.net<0?'var(--bad)':'inherit'}">${money(r.net)}</div><div class="sub">Выручка ${money(r.rev)} · чеков ${r.n} · средний чек ${money(r.n?(r.rev+r.ret)/r.n:0)}</div></div>
-  <div class="card lines">${L('Выручка',money(r.rev))}${r.ret?L('в т.ч. возвраты','−'+money(r.ret),'var(--bad)'):''}${L('Себестоимость проданного','−'+money(r.cogs))}${L('Валовая прибыль',money(r.gross),'','tot')}${L('Списания','−'+money(r.wo),r.wo?'var(--bad)':'')}${r.inv?L('Инвентаризация',(r.inv>0?'+':'')+money(r.inv),r.inv<0?'var(--bad)':'var(--ok)'):''}${L('Расходы','−'+money(r.exp),r.exp?'var(--bad)':'')}${L('Чистая прибыль',money(r.net),r.net<0?'var(--bad)':'','tot')}</div>
+  <div class="kpi"><div><span class="sub">Продали на</span><b>${money(r.rev)}</b><span class="sub">чеков ${r.n}</span></div><div><span class="sub">Заработали</span><b style="color:${r.net<0?'var(--bad)':'var(--ok)'}">${money(r.net)}</b><span class="sub">после всех расходов</span></div></div>
+  <div class="card row"><div class="grow"><div class="sub">Наличных в кассе прибавилось</div><div class="big" style="font-size:26px">${r.mc>0?'+':''}${money(r.mc)}</div></div></div>
+  <details class="card"><summary style="font-weight:600;cursor:pointer;min-height:32px">Подробный расчёт прибыли</summary><div class="lines" style="margin-top:8px">${L('Выручка',money(r.rev))}${r.ret?L('в т.ч. возвраты','−'+money(r.ret),'var(--bad)'):''}${L('Себестоимость проданного','−'+money(r.cogs))}${L('Валовая прибыль',money(r.gross),'','tot')}${L('Списания','−'+money(r.wo),r.wo?'var(--bad)':'')}${r.inv?L('Инвентаризация',(r.inv>0?'+':'')+money(r.inv),r.inv<0?'var(--bad)':'var(--ok)'):''}${L('Расходы','−'+money(r.exp),r.exp?'var(--bad)':'')}${L('Чистая прибыль',money(r.net),r.net<0?'var(--bad)':'','tot')}</div><p class="sub">Средний чек ${money(r.n?(r.rev+r.ret)/r.n:0)}</p></details>
   <div class="sec">Деньги за период</div>
   <div class="kpi">${k('Наличные',(r.mc>0?'+':'')+money(r.mc))}${k('Карта / перевод',(r.mk>0?'+':'')+money(r.mk))}${k('Отдано в долг',money(r.debtOut),r.debtOut?'var(--bad)':'')}${k('Возвращено долгов',money(r.debtIn),r.debtIn?'var(--ok)':'')}${k('Закуплено товара',money(r.bought))}${k('Расходы',money(r.exp))}</div>
   <p class="sub" style="margin-top:-4px">«Наличные» — сколько наличных прибавилось в кассе: продажи и долги минус возвраты, оплаты поставщикам и расходы наличными.${rp==='d'?' Сравните с деньгами в ящике в конце дня.':''}</p>
@@ -717,6 +726,7 @@ V.set=()=>`${langChips()}<label for="shopN" style="margin-top:0">Названи�
   <div class="sec">Данные</div><div class="card">${S.demo?'<p style="margin:0 0 10px">Сейчас загружен пример. Сотрите его перед началом работы.</p>':''}
   ${!live().length?'<button class="btn w" style="margin-bottom:8px" data-a="demo">Заполнить примером для пробы</button>':'<button class="btn w" style="margin-bottom:8px" data-a="demoReset">Загрузить пример заново</button>'}
   <button class="btn d w" data-a="wipe">Стереть все данные</button></div>
+  <div class="list"><button class="it" data-a="policy"><div class="grow nm">Политика конфиденциальности</div></button><button class="it" data-a="about"><div class="grow nm">О программе</div></button></div>
   <p class="sub">Сканировать можно камерой телефона или Bluetooth/USB-сканером: он работает как клавиатура, просто сканируйте на любом экране. После первой загрузки программа работает без интернета.</p>`;
 ACT.pinSet=()=>{const v=$('#pinNew').value.trim();if(!/^\d{4,6}$/.test(v))return toast('PIN — от 4 до 6 цифр');S.pin=v;unlockedUntil=Date.now()+15*60e3;save();render();toast('PIN установлен. Запомните его!')};
 ACT.pinOff=async()=>{if(await ask('Убрать PIN?','Убрать')){S.pin='';save();render()}};
@@ -728,16 +738,16 @@ ACT.bkTxt=()=>sheet(`<h2>Восстановить из текста</h2><p class
 async function restoreFrom(txt){let o;try{o=JSON.parse(txt)}catch(e){return toast('Это не похоже на копию')}
   if(!o||!Array.isArray(o.products)||!Array.isArray(o.ops))return toast('Это не похоже на копию');
   if(!await ask(`Заменить данные копией (${o.products.filter(p=>!p.del).length} товаров, ${o.ops.length} операций)?`,'Заменить'))return;
-  const lg=S.lang;S=Object.assign(blank(),o,{v:o.v||1,lang:lg});migrate();flush();render();toast('Данные восстановлены')}
+  const keep={lang:S.lang,policyV:S.policyV,policyAt:S.policyAt,camOk:S.camOk,hideInst:S.hideInst,obLang:S.obLang};S=Object.assign(blank(),o,{v:o.v||1},keep);migrate();flush();render();toast('Данные восстановлены')}
 ACT.snaps=async()=>{const ks=await snapList();
   sheet(`<h2>Автокопии</h2><p class="sub">Программа сама сохраняет копию один раз в день (последние 7 дней) в памяти телефона. Помогает, если по ошибке что-то стёрли. От поломки телефона не спасает — для этого нужна обычная резервная копия.</p>
   ${ks.length?`<div class="list">${ks.map(k=>`<button class="it" data-a="snapGo" data-id="${k}"><div class="grow nm">${fdate(k.slice(5))}</div><span class="sub">восстановить</span></button>`).join('')}</div>`:'<div class="empty card">Автокопий пока нет</div>'}`)};
 ACT.snapGo=async k=>{const o=await snapGet(k);if(!o)return toast('Копия не найдена');restoreFrom(JSON.stringify(o))};
 ACT.bkTxtGo=()=>restoreFrom($('#bkT').value);
-ACT.wipe=async()=>{if(!await ask('Стереть все товары, продажи и долги?','Стереть всё','Это нельзя отменить. Сначала сделайте резервную копию.'))return;const lg=S.lang;S=blank();S.lang=lg;S.wiped=true;flush();go('pos');toast('Данные стёрты')};
+ACT.wipe=async()=>{if(!await ask('Стереть все товары, продажи и долги?','Стереть всё','Это нельзя отменить. Сначала сделайте резервную копию.'))return;const keep={lang:S.lang,policyV:S.policyV,policyAt:S.policyAt,camOk:S.camOk,hideInst:S.hideInst,obLang:S.obLang};S=Object.assign(blank(),keep);S.wiped=true;flush();go('pos');toast('Данные стёрты')};
 
 /* ---------- пример ---------- */
-function loadDemo(){const lg=S.lang;S=blank();S.lang=lg;const now=Date.now(),D=864e5,H=36e5;const d=n=>{const x=parseDay(today());x.setDate(x.getDate()+n);return dayStr(x)};
+function loadDemo(){const keep={lang:S.lang,policyV:S.policyV,policyAt:S.policyAt,camOk:S.camOk,hideInst:S.hideInst,obLang:S.obLang};S=Object.assign(blank(),keep);const now=Date.now(),D=864e5,H=36e5;const d=n=>{const x=parseDay(today());x.setDate(x.getDate()+n);return dayStr(x)};
   const L=[
    ['Хлеб','','шт',3,3.5,10,true,30,d(2)],['Лепёшка','','шт',2.5,3,10,true,25,d(1)],['Яйца','','шт',1.1,1.4,30,true,120,d(14)],
    ['Молоко 1 л (пакет)','*','шт',8,10,5,false,14,d(4)],['Кефир 0,5 л','*','шт',5,6.5,4,false,6,d(-1)],['Газировка 1,5 л','*','шт',9,12,6,false,24,d(120)],
@@ -786,7 +796,7 @@ ACT.demoReset=async()=>{if(!await ask('Заменить все данные св
 const ZX='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
 let zxP=null;
 function addScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=()=>window.ZXing?res(window.ZXing):rej(0);s.onerror=()=>{s.remove();rej(0)};document.head.appendChild(s)})}
-function loadZX(){if(window.ZXing)return Promise.resolve(window.ZXing);return zxP||(zxP=addScript('zxing.min.js').catch(()=>addScript(ZX)).catch(e=>{zxP=null;throw e}))}
+function loadZX(){if(window.ZXing)return Promise.resolve(window.ZXing);return zxP||(zxP=addScript('zxing.min.js').catch(e=>{zxP=null;throw e}))}
 const FMT=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','code_93','itf','codabar','qr_code'];
 let det=null;
 async function detector(){if(det!==null)return det;det=false;try{if('BarcodeDetector' in window){const sup=await BarcodeDetector.getSupportedFormats();const f=FMT.filter(x=>sup.includes(x));if(f.length)det=new BarcodeDetector({formats:f})}}catch(e){}return det}
@@ -816,6 +826,10 @@ async function decodeFile(f){$('#scMsg').textContent='Распознаю…';
 
 /* ================= язык: русский / тоҷикӣ ================= */
 const TG_EX={
+'Продали на':'Фурӯхтед ба маблағи','Заработали':'Фоида кардед','после всех расходов':'баъд аз ҳамаи хароҷот','Наличных в кассе прибавилось':'Пули нақд дар касса зиёд шуд','Подробный расчёт прибыли':'Ҳисоби муфассали фоида',
+'Установите программу на экран телефона':'Барномаро дар экрани телефон насб кунед','Так она откроется как приложение, будет работать без интернета и надёжно хранить данные.':'Ҳамин тавр он мисли барнома кушода мешавад, бе интернет кор мекунад ва маълумотро боэътимод нигоҳ медорад.','Установить':'Насб кардан','Скрыть':'Пинҳон кардан',
+'Первые шаги':'Қадамҳои аввал','Товаров пока нет. Добавьте их одним из способов:':'Ҳоло мол нест. Онҳоро бо яке аз ин роҳҳо илова кунед:','Принять товар от поставщика (Приход)':'Қабули мол аз таъминкунанда (Воридот)','Добавить товар вручную':'Илова кардани мол дастӣ','Как пользоваться программой':'Чӣ тавр бо барнома кор кардан',
+'Как пользоваться':'Чӣ тавр истифода бурдан','Политика конфиденциальности':'Сиёсати махфият','О программе':'Дар бораи барнома','Предупредить, когда останется':'Огоҳ кунад, вақте ки мемонад','например, 5':'масалан, 5','Нет штрихкода? Создать для наклейки':'Штрих-код нест? Барои часпак сохтан',
 'Этот экран не открылся из-за ошибки.':'Ин экран аз сабаби хато кушода нашуд.','Данные не потеряны. Вернитесь в кассу; если ошибка повторяется, сделайте резервную копию в настройках.':'Маълумот гум нашудааст. Ба касса баргардед; агар хато такрор шавад, дар танзимот нусхаи эҳтиётӣ гиред.','В кассу':'Ба касса',
 'Телефон не даёт сохранить данные. Не закрывайте программу и сделайте резервную копию: Ещё → Настройки. Возможно, браузер в режиме «инкогнито» или память телефона заполнена.':'Телефон имкон намедиҳад маълумот нигоҳ дошта шавад. Барномаро напӯшед ва нусхаи эҳтиётӣ гиред: Дигар → Танзимот. Шояд браузер дар реҷаи «инкогнито» аст ё хотираи телефон пур шудааст.',
 'Программа открыта ещё в одном окне. Закройте лишнее окно, чтобы данные не перезаписались.':'Барнома боз дар як равзана кушода аст. Равзанаи иловагиро пӯшед, то маълумот аз нав навишта нашавад.',
@@ -892,7 +906,7 @@ const TG_EX={
 'Фарход (пример)':'Фарҳод (намуна)','Мадина (пример)':'Мадина (намуна)','Сухроб (пример)':'Суҳроб (намуна)','Оптовая база (пример)':'Анбори яклухт (намуна)','Хлебозавод (пример)':'Заводи нон (намуна)','— выберите —':'— интихоб кунед —','Язык':'Забон','Наценка':'Иловапулӣ','Списать:':'Хориҷ кардан:',
 };
 const TG_PH=[
-['Исправление чека от ','Ислоҳи чек аз '],['Исправление прихода от ','Ислоҳи воридот аз '],['. Измените товары и проведите заново.','. Молҳоро тағйир диҳед ва аз нав гузаронед.'],['. Измените строки и проведите заново.','. Сатрҳоро тағйир диҳед ва аз нав гузаронед.'],['Исправить: ','Ислоҳ: '],['Партия: ','Партия: '],
+['Исправление чека от ','Ислоҳи чек аз '],['Средний чек ','Чеки миёна '],['Исправление прихода от ','Ислоҳи воридот аз '],['. Измените товары и проведите заново.','. Молҳоро тағйир диҳед ва аз нав гузаронед.'],['. Измените строки и проведите заново.','. Сатрҳоро тағйир диҳед ва аз нав гузаронед.'],['Исправить: ','Ислоҳ: '],['Партия: ','Партия: '],
 ['Взял в долг (оплатил ','Ба қарз гирифт (пардохт '],['Останется долг поставщику: ','Қарз ба таъминкунанда мемонад: '],['По этому чеку есть возвраты на ','Аз ин чек бозгардонӣ ҳаст ба маблағи '],['Нельзя списать больше остатка (','Аз бақия зиёд хориҷ кардан мумкин нест ('],['Этот штрихкод уже у товара «','Ин штрих-код аллакай дар моли «'],['Заменить данные копией (','Маълумотро бо нусха иваз кунем ('],
 ['партий истекают в течение недели','партия дар давоми ҳафта тамом мешавад'],['Поставщиков с долгом: ','Таъминкунандагон бо қарз: '],['Фактически на полке, ','Дар раф воқеан, '],['Сумма больше долга (','Маблағ аз қарз зиёд аст ('],['Цена закупки за ','Нархи харид барои '],['сейчас на складе ','ҳозир дар анбор '],['Проверено сегодня','Имрӯз санҷида шуд'],['Последняя копия: ','Нусхаи охирин: '],
 ['склад по закупке ','анбор бо нархи харид '],[' по закупочной цене',' бо нархи харид'],['Оплата принята: ','Пардохт қабул шуд: '],['Возврат оформлен: ','Бозгардонӣ сабт шуд: '],['Отменить продажу','Бекор кардани фурӯш'],['Отменить операцию','Бекор кардани амалиёт'],['Провести приход на ','Гузаронидани воридот ба маблағи '],
@@ -923,6 +937,75 @@ function flushNow(){return new Promise(r=>{if(db){try{const tx=db.transaction('k
 ACT.lang=async k=>{if(S.lang===k)return;S.lang=k;await flushNow();location.reload()};
 const langChips=()=>`<div class="card"><div class="sub" style="margin-bottom:8px">Язык / Забон</div><div class="chips" style="margin:0">${[['ru','Русский'],['tg','Тоҷикӣ']].map(([k,l])=>`<button class="chip" translate="no" data-a="lang" data-id="${k}" aria-pressed="${(S.lang||'ru')===k}">${l}</button>`).join('')}</div></div>`;
 
+
+/* ================= первый запуск, политика, помощь ================= */
+const POLICY_V=1;
+const POL={
+ru:`<h3>Политика конфиденциальности и условия использования</h3><p class="sub">Программа «Учёт магазина» · версия политики 1 от 14.12.2026 · разработчик: Рахматов В. (Telegram: VaysRahmatov)</p>
+<h3>1. Какие данные есть в программе</h3><p>Только то, что вы вводите сами: товары, цены, остатки, продажи, приходы, расходы, долги, имена и телефоны покупателей и поставщиков.</p>
+<h3>2. Где хранятся данные</h3><p>Только в памяти этого телефона. У программы нет сервера и нет учётной записи. Разработчик не видит и не может получить ваши данные.</p>
+<h3>3. Камера</h3><p>Камера используется <b>только для чтения штрихкодов</b> и только когда вы сами нажимаете кнопку сканера. Изображение обрабатывается прямо на телефоне, не сохраняется и никуда не отправляется. Доступ к камере можно в любой момент отключить в настройках телефона — тогда штрихкод можно ввести цифрами.</p>
+<h3>4. Интернет</h3><p>Интернет нужен только для первой загрузки и обновлений программы. В программе нет рекламы, аналитики и слежки. Программа размещена на GitHub Pages: при загрузке, как и любой сайт, хостинг видит технические данные (например, IP-адрес).</p>
+<h3>5. Резервные копии</h3><p>Файл копии создаётся только по вашей команде и отправляется туда, куда вы сами выберете (например, в Telegram). За хранение этого файла отвечаете вы.</p>
+<h3>6. Данные покупателей</h3><p>Если вы записываете имена и телефоны покупателей, делайте это с их согласия и не передавайте другим людям.</p>
+<h3>7. Как удалить данные</h3><p>Ещё → Настройки → «Стереть все данные», или удалите программу и данные сайта в браузере.</p>
+<h3>8. Ответственность</h3><p>Программа предоставляется «как есть», бесплатно. Разработчик не отвечает за потерю данных, ошибки в учёте и их последствия. Регулярно делайте резервные копии и проверяйте важные расчёты.</p>
+<h3>9. Изменения</h3><p>Если политика изменится, программа покажет новую версию и попросит подтвердить её снова.</p>
+<p class="sub">© 2026 Рахматов В. Все права защищены. Копирование и продажа программы без разрешения автора запрещены.</p>`,
+tg:`<h3>Сиёсати махфият ва шартҳои истифода</h3><p class="sub">Барномаи «Ҳисоби мағоза» · версияи 1 аз 14.12.2026 · таҳиягар: Раҳматов В. (Telegram: VaysRahmatov)</p>
+<h3>1. Дар барнома кадом маълумот ҳаст</h3><p>Танҳо он чизе, ки худатон ворид мекунед: мол, нарх, бақия, фурӯш, воридот, хароҷот, қарзҳо, ном ва телефони харидорон ва таъминкунандагон.</p>
+<h3>2. Маълумот дар куҷо нигоҳ дошта мешавад</h3><p>Танҳо дар хотираи ҳамин телефон. Барнома сервер ва ҳисоби корбарӣ надорад. Таҳиягар маълумоти шуморо намебинад ва гирифта наметавонад.</p>
+<h3>3. Камера</h3><p>Камера <b>танҳо барои хондани штрих-код</b> ва танҳо вақте ки худатон тугмаи сканерро пахш мекунед, истифода мешавад. Тасвир дар худи телефон коркард мешавад, нигоҳ дошта намешавад ва ба ҷое фиристода намешавад. Дастрасӣ ба камераро ҳар вақт дар танзимоти телефон хомӯш кардан мумкин аст — он гоҳ штрих-кодро бо рақам ворид кунед.</p>
+<h3>4. Интернет</h3><p>Интернет танҳо барои боркунии аввал ва навсозии барнома лозим аст. Дар барнома реклама, таҳлил ва назорат нест. Барнома дар GitHub Pages ҷойгир аст: ҳангоми боркунӣ, мисли ҳар сайт, хостинг маълумоти техникиро (масалан, IP-суроға) мебинад.</p>
+<h3>5. Нусхаҳои эҳтиётӣ</h3><p>Файли нусха танҳо бо фармони шумо сохта мешавад ва ба ҷое, ки худатон интихоб мекунед (масалан, Telegram), фиристода мешавад. Барои нигоҳдории он худатон масъулед.</p>
+<h3>6. Маълумоти харидорон</h3><p>Агар ном ва телефони харидоронро сабт кунед, инро бо розигии онҳо кунед ва ба дигарон надиҳед.</p>
+<h3>7. Чӣ тавр маълумотро нест кардан</h3><p>Дигар → Танзимот → «Нест кардани ҳамаи маълумот», ё барнома ва маълумоти сайтро дар браузер нест кунед.</p>
+<h3>8. Масъулият</h3><p>Барнома «тавре ки ҳаст» ва ройгон пешниҳод мешавад. Таҳиягар барои гум шудани маълумот, хатоҳои ҳисоб ва оқибатҳои онҳо масъул нест. Мунтазам нусхаи эҳтиётӣ гиред ва ҳисобҳои муҳимро санҷед.</p>
+<h3>9. Тағйирот</h3><p>Агар сиёсат тағйир ёбад, барнома версияи навро нишон медиҳад ва аз нав тасдиқ мепурсад.</p>
+<p class="sub">© 2026 Раҳматов В. Ҳамаи ҳуқуқҳо ҳифз шудаанд. Нусхабардорӣ ва фурӯши барнома бе иҷозати муаллиф манъ аст.</p>`};
+const HELP={
+ru:`<ol class="steps"><li><b>Добавьте товары</b>Раздел «Приход»: сканируйте товар из накладной, укажите количество и цены. Или «Товары» → «+».</li><li><b>Продавайте</b>«Касса»: сканируйте товар или нажмите быструю кнопку → «Оплата» → «Провести продажу».</li><li><b>В долг</b>При оплате выберите «В долг» и покупателя. Когда он заплатит — «Долги» → покупатель → «Принять».</li><li><b>Ошиблись?</b>«Ещё» → «История» → нажмите на операцию → «Исправить» или «Отменить».</li><li><b>Вечером</b>«Ещё» → «Отчёты» → «Сегодня»: сколько продали, заработали и сколько наличных должно быть в кассе.</li><li><b>Раз в неделю</b>«Настройки» → «Скачать файл копии» → отправьте себе в Telegram. Так данные не пропадут.</li></ol>`,
+tg:`<ol class="steps"><li><b>Мол илова кунед</b>Бахши «Воридот»: молро аз борхат скан кунед, миқдор ва нархро нишон диҳед. Ё «Молҳо» → «+».</li><li><b>Фурӯшед</b>«Касса»: молро скан кунед ё тугмаи зудро пахш кунед → «Пардохт» → «Гузаронидани фурӯш».</li><li><b>Ба қарз</b>Ҳангоми пардохт «Ба қарз» ва харидорро интихоб кунед. Вақте ки пардохт кард — «Қарзҳо» → харидор → «Қабул».</li><li><b>Хато кардед?</b>«Дигар» → «Таърих» → амалиётро пахш кунед → «Ислоҳ кардан» ё «Бекор кардан».</li><li><b>Бегоҳ</b>«Дигар» → «Ҳисобот» → «Имрӯз»: чӣ қадар фурӯхтед, фоида ва чӣ қадар пули нақд бояд дар касса бошад.</li><li><b>Ҳафтае як бор</b>«Танзимот» → «Файли нусхаро гирифтан» → ба Telegram фиристед. Ҳамин тавр маълумот гум намешавад.</li></ol>`};
+const L2=(ru,tj)=>tg()?tj:ru;
+const LOGO=`<div class="logo">${ico('cart')}</div>`;
+let obStep=0;
+function needOnb(){return (S.policyV||0)<POLICY_V}
+function showOnb(){if(!obStep)obStep=S.obLang?2:1;renderOnb()}
+function renderOnb(){const el=$('#ob');el.classList.add('on');let html='';
+  if(obStep===1)html=`${LOGO}<h1>Учёт магазина<br>Ҳисоби мағоза</h1><p class="sub">Выберите язык · Забонро интихоб кунед</p>
+    <button class="bigbtn" data-a="obLang" data-id="ru">Русский<span>Продолжить на русском</span></button><button class="bigbtn" data-a="obLang" data-id="tg">Тоҷикӣ<span>Бо забони тоҷикӣ идома додан</span></button>`;
+  else if(obStep===2)html=`${LOGO}<h1>${L2('Добро пожаловать','Хуш омадед')}</h1>
+    <div class="card"><ul style="margin:0;padding-left:20px"><li>${L2('Все данные хранятся только в вашем телефоне.','Ҳамаи маълумот танҳо дар телефони шумо нигоҳ дошта мешавад.')}</li><li>${L2('Камера — только для штрихкодов. Фото не сохраняются и не отправляются.','Камера — танҳо барои штрих-код. Акс нигоҳ дошта ва фиристода намешавад.')}</li><li>${L2('Без рекламы и слежки. Работает без интернета.','Бе реклама ва назорат. Бе интернет кор мекунад.')}</li></ul></div>
+    <details class="pol"><summary style="font-weight:600;cursor:pointer;min-height:32px">${L2('Прочитать полностью','Пурра хондан')}</summary>${POL[tg()?'tg':'ru']}</details>
+    <label class="chk"><input type="checkbox" id="obAcc"> ${L2('Я прочитал(а) и принимаю политику конфиденциальности и условия использования','Ман сиёсати махфият ва шартҳои истифодаро хондам ва қабул мекунам')}</label>
+    <button class="btn p w" data-a="obAccept">${L2('Принять и продолжить','Қабул ва идома')}</button>`;
+  else if(obStep===3)html=`${LOGO}<h1>${L2('Ваш магазин','Мағозаи шумо')}</h1>
+    <label for="obShop">${L2('Название магазина','Номи мағоза')}</label><input id="obShop" value="${esc(S.shop==='Мой магазин'?'':S.shop)}" placeholder="${L2('Например, Магазин «Сомон»','Масалан, Мағозаи «Сомон»')}">
+    <div class="sec">${L2('С чего начать?','Аз чӣ оғоз кунем?')}</div>
+    <button class="bigbtn" data-a="obStart" data-id="empty">${L2('Начать работу','Оғози кор')}<span>${L2('Пустая база — добавите свои товары','Базаи холӣ — молҳои худро илова мекунед')}</span></button>
+    <button class="bigbtn" data-a="obStart" data-id="demo">${L2('Сначала посмотреть на примере','Аввал бо намуна дидан')}<span>${L2('24 товара и продажи за неделю. Потом пример можно стереть','24 мол ва фурӯши як ҳафта. Баъд намунаро нест кардан мумкин')}</span></button>`;
+  el.innerHTML=`<div class="in">${html}</div>`;el.scrollTop=0}
+ACT.obLang=async k=>{S.lang=k;S.obLang=1;await flushNow();location.reload()};
+ACT.obAccept=()=>{if(!$('#obAcc').checked)return toast(L2('Поставьте галочку, чтобы продолжить','Барои идома аломат гузоред'));S.policyV=POLICY_V;S.policyAt=Date.now();const hasData=S.products.length||S.ops.length;save();if(hasData||S.demo)return finishOnb();obStep=3;renderOnb()};
+ACT.obStart=k=>{const n=$('#obShop').value.trim();if(k==='demo')loadDemo();if(n)S.shop=n;S.policyV=POLICY_V;S.policyAt=S.policyAt||Date.now();save();finishOnb()};
+function finishOnb(){$('#ob').classList.remove('on');$('#ob').innerHTML='';obStep=0;render();applyLang()}
+ACT.policy=()=>sheet(`<div class="pol" translate="no" style="margin-top:6px">${POL[tg()?'tg':'ru']}</div><p class="sub">${L2('Вы приняли политику','Шумо сиёсатро қабул кардед')}: ${S.policyAt?ftime(S.policyAt):'—'}</p>`);
+ACT.help=()=>sheet(`<h2>${L2('Как пользоваться','Чӣ тавр истифода бурдан')}</h2><div class="card" translate="no">${HELP[tg()?'tg':'ru']}</div>`);
+ACT.about=()=>sheet(`<div translate="no">${LOGO}<h2 style="margin-top:12px">${L2('Учёт магазина','Ҳисоби мағоза')}</h2><div class="card lines"><div><span>${L2('Версия','Версия')}</span><b>1.0</b></div><div><span>${L2('Разработчик','Таҳиягар')}</span><b>${L2('Рахматов В.','Раҳматов В.')}</b></div><div><span>Telegram</span><b>VaysRahmatov</b></div></div>
+  <p class="sub">${L2('© 2026 Рахматов В. Все права защищены.','© 2026 Раҳматов В. Ҳамаи ҳуқуқҳо ҳифз шудаанд.')}</p><p class="sub">${L2('Предложения и ошибки пишите в Telegram: VaysRahmatov','Пешниҳод ва хатоҳоро ба Telegram нависед: VaysRahmatov')}</p></div>`);
+/* камера: объяснить перед первым доступом */
+function camGate(fn){if(S.camOk)return fn();sheet(`<div translate="no"><h2>${L2('Доступ к камере','Дастрасӣ ба камера')}</h2><p>${L2('Камера нужна только чтобы читать штрихкоды. Изображение обрабатывается на телефоне, не сохраняется и никуда не отправляется.','Камера танҳо барои хондани штрих-код лозим аст. Тасвир дар телефон коркард мешавад, нигоҳ дошта ва фиристода намешавад.')}</p><p class="sub">${L2('Сейчас телефон спросит разрешение — нажмите «Разрешить». Если не разрешите, штрихкод можно ввести цифрами.','Ҳозир телефон иҷозат мепурсад — «Иҷозат додан»-ро пахш кунед. Агар иҷозат надиҳед, штрих-кодро бо рақам ворид кардан мумкин.')}</p>
+  <button class="btn p w" data-a="camYes">${L2('Понятно, открыть камеру','Фаҳмо, камераро кушодан')}</button></div>`);camNext=fn}
+let camNext=null;ACT.camYes=()=>{S.camOk=1;save();closeSheet();const f=camNext;camNext=null;f&&f()};
+/* установка на экран */
+let bip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;if(tab==='pos'&&!sub)render()});
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function instBanner(){if(standalone()||window.top!==window||S.hideInst)return'';return `<div class="card row" style="align-items:flex-start"><div class="grow"><div class="nm">Установите программу на экран телефона</div><div class="sub">Так она откроется как приложение, будет работать без интернета и надёжно хранить данные.</div><button class="btn p" style="margin-top:10px" data-a="inst">Установить</button></div><button class="ib" data-a="instHide" aria-label="Скрыть">✕</button></div>`}
+ACT.inst=async()=>{if(bip){bip.prompt();try{await bip.userChoice}catch(e){}bip=null;render();return}
+  sheet(`<div translate="no"><h2>${L2('Установка на экран','Насб дар экран')}</h2>${isIOS?`<ol class="steps"><li>${L2('Откройте эту страницу в <b>Safari</b>','Ин саҳифаро дар <b>Safari</b> кушоед')}</li><li>${L2('Нажмите кнопку «Поделиться» (квадрат со стрелкой вверх)','Тугмаи «Поделиться / Share»-ро пахш кунед (квадрат бо тир ба боло)')}</li><li>${L2('Выберите «На экран „Домой“»','«На экран „Домой“ / Add to Home Screen»-ро интихоб кунед')}</li><li>${L2('Нажмите «Добавить» и открывайте программу с иконки','«Добавить / Add»-ро пахш кунед ва барномаро аз нишона кушоед')}</li></ol>`:`<ol class="steps"><li>${L2('Откройте эту страницу в <b>Chrome</b>','Ин саҳифаро дар <b>Chrome</b> кушоед')}</li><li>${L2('Нажмите меню ⋮ справа вверху','Менюи ⋮-ро дар боло пахш кунед')}</li><li>${L2('Выберите «Установить приложение» или «Добавить на главный экран»','«Насб кардани барнома» ё «Ба экрани асосӣ илова кардан»-ро интихоб кунед')}</li><li>${L2('Открывайте программу с иконки','Барномаро аз нишона кушоед')}</li></ol>`}</div>`)};
+ACT.instHide=()=>{S.hideInst=1;save();render()};
+
 /* ================= события ================= */
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=ACT[el.dataset.a];if(f){e.preventDefault();f(el.dataset.id,el)}});
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset.i,s=scr();
@@ -952,14 +1035,14 @@ document.addEventListener('keydown',e=>{const t=e.target;
   if(e.key.length===1)kb+=e.key});
 
 $('#nav').innerHTML=[['pos','Касса','cart'],['in','Приход','box'],['prod','Товары','list'],['debt','Долги','users'],['more','Ещё','more']].map(([k,l,i])=>`<button data-a="tab" data-id="${k}">${ico(i)}<span>${l}</span>${k==='more'?'<span class="badge" id="bdg" hidden></span>':''}</button>`).join('');
-(async()=>{await load();if(!S.lang)S.lang=/^tg/i.test(navigator.language||'')?'tg':'ru';if(window.top!==window&&!S.products.length&&!S.ops.length&&!S.wiped)loadDemo();render();applyLang();
+(async()=>{await load();if(!S.lang)S.lang=/^tg/i.test(navigator.language||'')?'tg':'ru';render();applyLang();if(needOnb())showOnb();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
   try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})();
 window.addEventListener('error',()=>{try{flush()}catch(e){}toast('Произошла ошибка. Данные сохранены.')});
 window.addEventListener('unhandledrejection',()=>{try{flush()}catch(e){}});
 try{if(window.top===window){const bc=new BroadcastChannel('shop-uchet');bc.onmessage=e=>{if(e.data==='hi')bc.postMessage('here');if(e.data==='here'||e.data==='hi'){if(!otherTab){otherTab=true;render()}}};bc.postMessage('hi')}}catch(e){}
 /* для автотестов */
-window.__shop={get S(){return S},consume,addBatch,restore,unload,voidOp,custBal,supBal,stats,bsum};
+window.__shop={skipOnb(){S.policyV=POLICY_V;S.obLang=1;S.camOk=1;flush();finishOnb()},get S(){return S},consume,addBatch,restore,unload,voidOp,custBal,supBal,stats,bsum};
 }
 </script>
 </body>
