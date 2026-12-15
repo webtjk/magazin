@@ -14,9 +14,9 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{color-scheme:light dark;--bg:#e9eaec;--card:#fff;--ink:#111214;--mut:#5f646b;--line:#d6d8dc;--acc:#ff4f00;--ok:#11804a;--bad:#cf2a1d;--warn:#b36b00}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141517;--card:#1e2024;--ink:#f0f1f2;--mut:#9ba1a9;--line:#2e3136;--ok:#3fcf86;--bad:#ff6b5e;--warn:#f2b13c}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#141517;--card:#1e2024;--ink:#f0f1f2;--mut:#9ba1a9;--line:#2e3136;--ok:#3fcf86;--bad:#ff6b5e;--warn:#f2b13c}
+:root{color-scheme:light dark;--bg:#eef1f5;--card:#fff;--ink:#14171c;--mut:#5c6370;--line:#dfe3ea;--acc:#ff5a1f;--ok:#12805c;--bad:#d92d20;--warn:#b54708;--t1:#ff5a1f;--t2:#2563eb;--t3:#0e9384;--t4:#27303f;--sh:0 1px 2px rgb(16 24 40/.06),0 1px 3px rgb(16 24 40/.04)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1115;--card:#1a1d23;--ink:#f2f4f7;--mut:#98a2b3;--line:#2a2f38;--ok:#47cd89;--bad:#f97066;--warn:#fdb022;--t4:#3a4456;--sh:none}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1115;--card:#1a1d23;--ink:#f2f4f7;--mut:#98a2b3;--line:#2a2f38;--ok:#47cd89;--bad:#f97066;--warn:#fdb022;--t4:#3a4456;--sh:none}
 :root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -36,17 +36,17 @@ nav button{border:0;background:none;padding:8px 2px 9px;display:flex;flex-direct
 nav button svg{width:24px;height:24px}
 nav button[aria-current=true]{color:var(--acc);font-weight:600}
 .badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);color:#fff;font-size:11px;border-radius:9px;padding:0 5px;line-height:17px;font-weight:600}
-.card{background:var(--card);border-radius:14px;padding:14px;margin:0 0 12px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:0 0 12px;box-shadow:var(--sh)}
 .row{display:flex;align-items:center;gap:10px}.row>input{flex:1;width:auto}.row>.btn{flex:none}.grow{flex:1}
-.btn{border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 16px;font-weight:600;background:var(--card);cursor:pointer}
+.btn{border:1px solid var(--line);border-radius:14px;min-height:50px;padding:0 16px;font-weight:600;background:var(--card);cursor:pointer}
 .btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}.btn.d{color:var(--bad)}.btn.w{width:100%}.btn.mt{margin-top:8px}
 .ib{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none;cursor:pointer;padding:0}
 .ib svg{width:22px;height:22px}.ib.p{background:var(--acc);border-color:var(--acc);color:#fff}
-input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px}
+input,select,textarea{width:100%;min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px;font-size:16px}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.list{background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.list{background:var(--card);border-radius:18px;overflow:hidden;margin-bottom:12px;box-shadow:var(--sh)}
 .it{display:flex;align-items:center;gap:10px;padding:12px 14px;border:0;border-bottom:1px solid var(--line);width:100%;text-align:left;background:none;cursor:pointer}
 div.it{cursor:default}.it:last-child{border-bottom:0}
 .nm{font-weight:600;overflow-wrap:anywhere}.sub{font-size:13px;color:var(--mut)}
@@ -64,9 +64,9 @@ div.it{cursor:default}.it:last-child{border-bottom:0}
 .qty button.v{font-size:15px;font-weight:600}
 .big{font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
 .paybar .big{font-size:26px;white-space:nowrap}
-.paybar{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgb(0 0 0/.14);margin-top:12px;z-index:3}
+.paybar{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));background:var(--card);border-radius:20px;padding:12px 14px;box-shadow:0 6px 24px rgb(0 0 0/.14);margin-top:12px;z-index:3}
 .kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
-.kpi div{background:var(--card);border-radius:14px;padding:12px 14px}
+.kpi div{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:var(--sh)}
 .kpi b{display:block;font-size:21px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .br{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px}
 .br .lb{width:40%;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -76,6 +76,19 @@ div.it{cursor:default}.it:last-child{border-bottom:0}
 .tag.bad{background:var(--bad);color:#fff}.tag.warn{background:var(--warn);color:#fff}
 .empty{text-align:center;color:var(--mut);padding:26px 16px}
 .void{opacity:.5}.void .nm{text-decoration:line-through}
+.tiles{display:grid;gap:12px;margin:4px 0 14px}
+.tile{display:flex;align-items:center;gap:16px;width:100%;border:0;border-radius:22px;padding:18px;min-height:96px;color:#fff;text-align:left;cursor:pointer;box-shadow:0 6px 16px -8px rgb(0 0 0/.35)}
+.tile .ti{width:56px;height:56px;border-radius:16px;background:rgb(255 255 255/.2);display:grid;place-items:center;flex:none}.tile .ti svg{width:30px;height:30px}
+.tile b{display:block;font-size:23px;line-height:1.1;letter-spacing:-.01em}.tile span{display:block;font-size:14px;opacity:.9;margin-top:3px}
+.tile:active{transform:scale(.98)}.t1{background:var(--t1)}.t2{background:var(--t2)}.t3{background:var(--t3)}.t4{background:var(--t4)}
+.today{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}.today .big{font-size:38px}
+.mini{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.mini .btn{display:flex;align-items:center;justify-content:center;gap:8px}.mini svg{width:20px;height:20px}
+.alert{display:block;background:#fff4e5;color:#7a2e0e;border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:15px;font-weight:600;border:0;width:100%;text-align:left;cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .alert{background:#3a2412;color:#fdb022}}
+body.simple nav{display:none}body.simple .app{padding-bottom:calc(24px + env(safe-area-inset-bottom))}body.simple .paybar{bottom:calc(10px + env(safe-area-inset-bottom))}body.simple #toast{bottom:calc(110px + env(safe-area-inset-bottom))}
+body.simple header h1{font-size:27px}body.simple #back{width:auto;padding:0 14px 0 8px;gap:4px;display:flex;align-items:center;font-weight:600}body.simple #back[hidden]{display:none}
+.gear{margin-left:auto}
+.cashbtn{flex:1;font-size:18px}
 .made{text-align:center;color:var(--mut);font-size:12px;margin:22px 0 4px;opacity:.8}
 .note{background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
 .lines{display:grid;gap:6px;font-size:15px}.lines div{display:flex;justify-content:space-between;gap:10px}.lines b{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -114,7 +127,7 @@ tr:last-child td{border-bottom:0}
 @media print{body>*:not(#sh){display:none!important}#sh .bg,.grab,.shx,#shp .btn,#shp h2,#shp .sub{display:none!important}#shp{position:static;max-height:none;background:#fff;padding:0}.label{border:1px solid #000}}
 </style>
 <div class="app">
-<header><button id="back" class="ib" data-a="back" hidden aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="grow"><small id="shop" translate="no">Мой магазин</small><h1 id="title">Касса</h1></div></header>
+<header><button id="back" class="ib" data-a="back" hidden aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:22px;height:22px"><path d="M15 18l-6-6 6-6"/></svg><span id="backT"></span></button><div class="grow"><small id="shop" translate="no">Мой магазин</small><h1 id="title">Касса</h1></div><button id="gear" class="ib gear" data-a="tab" data-id="more" hidden aria-label="Настройки и другое"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 <main id="main"><p class="empty">Загрузка…</p></main>
 </div>
 <nav id="nav" aria-label="Разделы"></nav>
@@ -250,19 +263,24 @@ const lowList=()=>live().filter(p=>p.min>0&&p.qty<=p.min);
 function expTag(e){const d=daysLeft(e);if(d<0)return '<span class="tag bad">Просрочен</span>';if(d===0)return '<span class="tag bad">Сегодня</span>';if(d<=7)return `<span class="tag warn">${d} дн.</span>`;return `<span class="tag">${fdate(e)}</span>`}
 
 /* ================= интерфейс ================= */
-let tab='pos',sub=null,q='';
-const titles={pos:'Продажа',in:'Приём товара',prod:'Товары',debt:'Долги',more:'Ещё',rep:'Отчёты',ops:'История',exp:'Сроки годности',wo:'Списание',inv:'Инвентаризация',exps:'Расходы',set:'Настройки'};
+let tab='home',sub=null,q='';
+const titles={home:'',pos:'Продажа',in:'Привезли товар',prod:'Товары',debt:'Долги',more:'Ещё',rep:'Отчёты',ops:'История',exp:'Сроки годности',wo:'Списание',inv:'Инвентаризация',exps:'Расходы',set:'Настройки'};
 const V={},ACT={};
 const scr=()=>sub||tab;
 const simple=()=>S.mode!=='full';
 function go(t,s){tab=t;sub=s||null;q='';render();window.scrollTo(0,0)}
 function render(){
-  $('#title').textContent=titles[scr()];$('#shop').textContent=(tg()&&S.shop==='Мой магазин')?'Мағозаи ман':S.shop;$('#back').hidden=!sub;
+  const sm=simple();document.body.classList.toggle('simple',sm);if(sm&&!['home','pos','in','prod','debt','more'].includes(tab))tab='home';if(!sm&&tab==='home')tab='pos';
+  const shopN=(tg()&&S.shop==='Мой магазин')?'Мағозаи ман':S.shop;
+  if(sm&&scr()==='home'){$('#title').textContent=shopN;$('#shop').textContent=dateLong()}else{$('#title').textContent=sm&&scr()==='rep'?'Итоги':titles[scr()];$('#shop').textContent=shopN}
+  $('#back').hidden=sm?scr()==='home':!sub;$('#backT').textContent=sm?(sub&&!backHome?'Назад':'Главная'):'';$('#gear').hidden=!(sm&&scr()==='home');
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.id===tab));
   const n=expSoon().length+lowList().length,bd=$('#bdg');bd.textContent=n;bd.hidden=!n;
   let html;try{html=V[scr()]()}catch(e){console.error(e);html=`<div class="card"><div class="nm" style="color:var(--bad)">Этот экран не открылся из-за ошибки.</div><p class="sub">Данные не потеряны. Вернитесь в кассу; если ошибка повторяется, сделайте резервную копию в настройках.</p><button class="btn w" data-a="tab" data-id="pos">В кассу</button></div>`}
   $('#main').innerHTML=warnBar()+html+`<p class="made" translate="no">${tg()?'Таҳиягар: Раҳматов В.':'Разработчик: Рахматов В.'} · Telegram: VaysRahmatov</p>`;
 }
+function dateLong(){const d=new Date();const W=tg()?['якшанбе','душанбе','сешанбе','чоршанбе','панҷшанбе','ҷумъа','шанбе']:['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+  const M=tg()?['январ','феврал','март','апрел','май','июн','июл','август','сентябр','октябр','ноябр','декабр']:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];return W[d.getDay()]+', '+d.getDate()+' '+M[d.getMonth()]}
 function warnBar(){let w='';if(!storeOk)w+='<div class="note" style="background:var(--bad)">Телефон не даёт сохранить данные. Не закрывайте программу и сделайте резервную копию: Ещё → Настройки. Возможно, браузер в режиме «инкогнито» или память телефона заполнена.</div>';
   if(otherTab)w+='<div class="note" style="background:var(--warn)">Программа открыта ещё в одном окне. Закройте лишнее окно, чтобы данные не перезаписались.</div>';return w}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
@@ -297,22 +315,42 @@ function onCode(code){code=String(code).trim();if(!code)return;const p=byCode(co
   pending=code;sheet(`<h2>Товар не найден</h2><p class="sub">Штрихкода ${esc(code)} ещё нет в базе.</p><button class="btn p w" data-a="mkFromCode">Добавить товар</button><button class="btn w mt" data-a="close">Отмена</button>`)}
 ACT.mkFromCode=()=>prodSheet(null,pending,x=>pick(x.id));
 ACT.pick=id=>pick(id);
-ACT.tab=id=>go(id);
-ACT.sub=id=>(id==='rep'||id==='set')?owner(()=>go('more',id)):go('more',id);
-ACT.back=()=>go('more');
+ACT.tab=id=>go(id);ACT.home=()=>go('home');
+ACT.sub=id=>(backHome=false,id==='prod')?go('prod'):(id==='rep'||id==='set')?owner(()=>go('more',id)):go('more',id);
+let backHome=false;
+ACT.back=()=>{if(sub&&!backHome)return go('more');backHome=false;go('home')};
+ACT.homeSub=id=>{backHome=true;go('more',id)};
 ACT.scanGo=()=>camGate(()=>scan(onCode));
 ACT.newFromQ=()=>{const v=q.trim(),t=scr(),cb=t==='prod'?null:x=>pick(x.id);/^\d{4,}$/.test(v)?prodSheet(null,v,cb):prodSheet(null,'',cb,v)};
 ACT.newProd=()=>prodSheet(null,'',scr()==='prod'?null:x=>pick(x.id));
 
+/* ================= ГЛАВНЫЙ ЭКРАН ================= */
+const IC={sell:'<path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19.5" r="1.6"/><circle cx="17" cy="19.5" r="1.6"/>',recv:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/><path d="M7.5 5.5l9 5"/>',debt:'<path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z"/><path d="M5 18a3 3 0 0 1 3-3h11M9 7h6M9 10.5h4"/>',day:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',box:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',fix:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'};
+const icn=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+V.home=()=>{const r=stats(since('d'));const low=lowList(),ex=expSoon();const debtSum=S.customers.filter(c=>!c.del).reduce((s,c)=>s+Math.max(0,custBal(c.id)),0);
+  const noProd=!live().length;
+  return `${S.demo?'<div class="note">Сейчас загружен пример данных. Перед работой сотрите его: ⚙ → Настройки.</div>':''}${instBanner()}
+  <div class="today"><div class="sub">Сегодня продали</div><div class="big">${money(r.rev)}</div><div class="sub">${r.n?'Чеков: '+r.n:'Продаж ещё не было'}</div></div>
+  ${noProd?'<div class="card"><div class="nm">С чего начать?</div><div class="sub">Нажмите «Привезли» и добавьте товары, которые есть в магазине.</div></div>':''}
+  ${low.length?`<button class="alert" data-a="lowGo">Заканчивается: ${low.slice(0,3).map(p=>N(p.name)).join(', ')}${low.length>3?' и ещё '+(low.length-3):''}</button>`:''}
+  ${ex.length?`<button class="alert" data-a="homeSub" data-id="exp">Срок годности: ${ex.length} — посмотреть</button>`:''}
+  <div class="tiles">
+  <button class="tile t1" data-a="tab" data-id="pos"><span class="ti">${icn('sell')}</span><span><b>Продать</b><span>Сканировать товар и принять деньги</span></span></button>
+  <button class="tile t2" data-a="tab" data-id="in"><span class="ti">${icn('recv')}</span><span><b>Привезли товар</b><span>Добавить товар на склад</span></span></button>
+  <button class="tile t3" data-a="tab" data-id="debt"><span class="ti">${icn('debt')}</span><span><b>Долги</b><span>${debtSum>0?'Вам должны '+money(debtSum):'Кто сколько должен'}</span></span></button>
+  <button class="tile t4" data-a="homeRep"><span class="ti">${icn('day')}</span><span><b>Итоги дня</b><span>Сколько продали и заработали</span></span></button>
+  </div>
+  <div class="mini"><button class="btn" data-a="tab" data-id="prod">${icn('box')} Все товары</button><button class="btn" data-a="homeSub" data-id="ops">${icn('fix')} Исправить</button></div>`};
+ACT.homeRep=()=>{rp='d';owner(()=>{backHome=true;go('more','rep')})};
 /* ================= КАССА ================= */
 V.pos=()=>{const cart=S.cart,quick=live().filter(p=>p.fav).slice(0,30);
-  return `${S.fix&&S.fix.type==='sale'?`<div class="note" style="background:var(--ink);color:var(--bg)">Исправление чека от ${ftime(S.fix.t)}. Измените товары и проведите заново. <button class="chip" data-a="fixCancel" style="margin-top:6px">Отменить исправление</button></div>`:''}${S.demo?'<div class="note">Сейчас загружен пример данных. Перед работой сотрите его: Ещё → Настройки.</div>':''}
+  return `${S.fix&&S.fix.type==='sale'?`<div class="note" style="background:var(--ink);color:var(--bg)">Исправление чека от ${ftime(S.fix.t)}. Измените товары и проведите заново. <button class="chip" data-a="fixCancel" style="margin-top:6px">Отменить исправление</button></div>`:''}${S.demo&&!simple()?'<div class="note">Сейчас загружен пример данных. Перед работой сотрите его: Ещё → Настройки.</div>':''}
   ${instBanner()}${searchRow('Штрихкод или название','scanPos')}
   <div id="res">${results(q)}</div>
   ${quick.length?`<div class="sec">Быстрые товары</div><div class="quick">${quick.map(p=>`<button data-a="pick" data-id="${p.id}">${N(p.name)}<span>${money(p.sell)}${p.unit!=='шт'?' / '+p.unit:''}</span></button>`).join('')}</div>`:''}
   <div class="row" style="margin:4px 0 0"><div class="sec grow" style="margin:12px 2px 8px">Чек${cart.length?' · '+cart.length+' поз.':''}</div>${simple()?'':'<button class="chip" data-a="free">+ Товар не из базы</button>'}<button class="chip" data-a="retFind">↩ Возврат</button></div>
   ${cart.length?`<div class="list">${cart.map((c,i)=>{const p=P(c.pid);const u=p?p.unit:'шт';return `<div class="it"><div class="grow"><div class="nm">${esc(p?p.name:c.name)}</div><div class="sub">${money(c.price)} × ${qf(c.qty,u)} = <b>${money(c.price*c.qty)}</b>${p&&c.qty>p.qty?` · <span style="color:var(--bad)">на складе ${qf(p.qty,u)}</span>`:''}${!p?' · не из базы':''}</div></div><div class="qty"><button data-a="cm" data-id="${i}" aria-label="Меньше">−</button><button class="v" data-a="cq" data-id="${i}" aria-label="Количество и цена">${r3(c.qty)}</button><button data-a="cp" data-id="${i}" aria-label="Больше">+</button></div></div>`}).join('')}</div>
-  <div class="paybar"><div class="row"><div class="grow"><div class="sub">Итого</div><div class="big">${money(cartTotal())}</div></div><button class="btn" data-a="clearCart">Сброс</button><button class="btn p" data-a="pay">Оплата</button></div></div>`
+  <div class="paybar">${simple()?`<div class="row" style="margin-bottom:10px"><div class="grow"><div class="sub">Итого</div><div class="big">${money(cartTotal())}</div></div><button class="ib" data-a="clearCart" aria-label="Очистить чек">✕</button></div><div class="row"><button class="btn p cashbtn" data-a="payCash">Оплачено наличными</button><button class="btn" data-a="pay">Другое</button></div>`:`<div class="row"><div class="grow"><div class="sub">Итого</div><div class="big">${money(cartTotal())}</div></div><button class="btn" data-a="clearCart">Сброс</button><button class="btn p" data-a="pay">Оплата</button></div>`}</div>`
   :live().length?`<div class="empty card">Отсканируйте товар или нажмите на быструю кнопку</div>`:`<div class="card"><div class="nm" style="font-size:18px">Первые шаги</div><p class="sub" style="margin:4px 0 10px">Товаров пока нет. Добавьте их одним из способов:</p><button class="btn p w" data-a="tab" data-id="in">Принять товар</button><button class="btn w mt" data-a="goNewProd">Добавить товар вручную</button><button class="btn w mt" data-a="help">Как пользоваться программой</button></div>`}`};
 ACT.goNewProd=()=>{go('prod');prodSheet(null,'',null)};
 function addCart(pid,silent){const p=P(pid);if(!p)return;const w=p.unit==='кг'||p.unit==='л'||p.unit==='м';let i=S.cart.findIndex(x=>x.pid===pid);
@@ -345,7 +383,7 @@ ACT.qvOk=()=>{const v=num($('#qv').value),cb=qtyCb,pe=$('#qp'),pr=pe?num(pe.valu
 ACT.qvDel=()=>{const cb=qtyCb;closeSheet();cb&&cb(0,null)};
 let pm='cash',got=0;const busyM={};const busy=k=>{const n=Date.now();if(n-(busyM[k]||0)<1200)return true;busyM[k]=n;return false};
 ACT.pay=()=>{if(!S.cart.length)return;const z=S.cart.find(c=>c.price<=0);if(z)return toast('У «'+(P(z.pid)?P(z.pid).name:z.name)+'» нет цены');pm=S.fix&&S.fix.type==='sale'?S.fix.pay:'cash';got=0;paySheet()};
-function paySheet(){sheet(`<h2>Оплата</h2><div class="big" style="margin:2px 0 12px">${money(cartTotal())}</div>
+function paySheet(){if(simple()&&pm==='cash')pm='card';sheet(`<h2>Оплата</h2><div class="big" style="margin:2px 0 12px">${money(cartTotal())}</div>
   ${chips('pm',[['cash','Наличные'],['card','Карта / перевод'],['debt','В долг']],pm)}
   <div id="pmb"></div><button class="btn p w" data-a="doSale" style="margin-top:14px">Провести продажу</button>`,pmBody)}
 ACT.pm=k=>{pm=k;setChips('pm',k);pmBody()};
@@ -356,10 +394,14 @@ function pmBody(){const tot=cartTotal(),el=$('#pmb');
     el.innerHTML=`<label for="got">Получено от покупателя</label><input id="got" data-i="got" inputmode="decimal" placeholder="${r2(tot)}">${chips('gotSet',vs.map(v=>[v,v]),null)}<div id="chg" class="big" style="font-size:24px"></div>`}
   else if(pm==='debt')el.innerHTML=`${custOptions(S.fix&&S.fix.type==='sale'?S.fix.cid:'')}<input id="ncus" placeholder="Имя"><label for="ncp">Телефон нового покупателя</label><input id="ncp" type="tel" placeholder="+992"><label for="pd">Оплатил сейчас наличными (если частично)</label><input id="pd" data-i="pd" inputmode="decimal" placeholder="0"><div id="pdl" class="sub" style="margin-top:6px">В долг: ${money(tot)}</div>`;
   else el.innerHTML='<p class="sub">Оплата картой или переводом через банковское приложение.</p>';
+  if(simple()&&pm==='cash'){}
   updChg()}
 function updChg(){const tot=cartTotal();const g=$('#got');if(g){got=num(g.value);$('#chg').textContent=got?(got>=tot?'Сдача: '+money(got-tot):'Не хватает: '+money(tot-got)):''}
   const d=$('#pd');if(d)$('#pdl').textContent='В долг: '+money(Math.max(0,tot-num(d.value)))}
 ACT.gotSet=v=>{$('#got').value=v;updChg()};
+ACT.payCash=()=>{if(!S.cart.length)return;const z=S.cart.find(c=>c.price<=0);if(z)return toast('У «'+(P(z.pid)?P(z.pid).name:z.name)+'» нет цены');
+  const tot=cartTotal();const items=S.cart.map(c=>{if(!c.pid)return{pid:null,name:c.name,qty:c.qty,price:c.price,cost:0,b:[]};const r=consume(c.pid,c.qty);return{pid:c.pid,qty:c.qty,price:c.price,cost:r.cost,b:r.b}});
+  const o={type:'sale',items,total:tot,pay:'cash'};if(S.fix&&S.fix.type==='sale'){o.t=S.fix.t;o.fixOf=S.fix.id;S.fix=null}addOp(o);S.cart=[];save();render();toast('Продано: '+money(tot))};
 ACT.doSale=()=>{if(!S.cart.length||!sheetOn())return;const tot=cartTotal();let cid=null,paid=0;
   if(pm==='debt'){const nn=$('#ncus').value.trim();if(nn){const c={id:uid(),name:nn,phone:$('#ncp').value.trim()};S.customers.push(c);cid=c.id}else cid=$('#cus')?$('#cus').value:'';
     if(!cid)return toast('Выберите или впишите покупателя');paid=r2(Math.min(tot,Math.max(0,num($('#pd').value))))}
@@ -522,7 +564,7 @@ ACT.back2p=()=>prodSheet(editId);
 /* ================= ДОЛГИ ================= */
 let dt='c';
 V.debt=()=>{const isC=dt==='c';const list=isC?S.customers.filter(c=>!c.del):S.suppliers.filter(s=>!s.del);const bs=list.map(x=>isC?custBal(x.id):supBal(x.id)),tot=bs.reduce((s,b)=>s+Math.max(0,b),0);
-  return `${chips('dt',[['c','Мне должны'],['s','Я должен поставщикам']],dt)}
+  return `${simple()&&!S.suppliers.some(s=>!s.del)?'':chips('dt',[['c','Мне должны'],['s','Я должен поставщикам']],dt)}
   <div class="card"><div class="sub">${isC?'Покупатели должны вам':'Вы должны поставщикам'}</div><div class="big" style="color:${tot>0?'var(--bad)':'inherit'}">${money(tot)}</div><div class="sub">${isC?'Должников':'Поставщиков с долгом'}: ${bs.filter(b=>b>0).length}. ${isC?'Долг появляется при продаже «В долг» или записывается вручную в карточке.':'Долг появляется, если при приходе оплачено не всё.'}</div></div>
   <div class="row" style="margin-bottom:10px"><input id="q" data-i="q" placeholder="${isC?'Поиск покупателя':'Поиск поставщика'}" value="${esc(q)}" autocomplete="off"><button class="ib p" data-a="${isC?'newCus':'newSup'}" aria-label="Добавить">${ico('plus')}</button></div>
   <div id="clist">${clist()}</div>`};
@@ -577,7 +619,7 @@ ACT.supPay=()=>{const a=r2(num($('#sA').value));if(a<=0)return toast('Укажи
 /* ================= ЕЩЁ ================= */
 V.more=()=>{const ex=expSoon(),low=lowList(),old=!S.lastBk||Date.now()-S.lastBk>7*864e5,lk=S.pin&&!isOwner();
   let items=[['rep','Отчёты'+(lk?' · нужен PIN':''),'Выручка, прибыль, деньги в кассе, движение товаров'],['ops','История операций','Все продажи и приходы, возвраты, отмена ошибок'],['exp','Сроки годности',ex.length?ex.length+' партий истекают в течение недели':'Ближайшие сроки в порядке'],['wo','Списание','Просрочка, брак, порча'],['inv','Инвентаризация','Пересчёт товара на полках'],['exps','Расходы','Аренда, свет, зарплата и другое'],['set','Настройки и резервная копия'+(lk?' · нужен PIN':''),old?'Пора сделать резервную копию':'Копия от '+ftime(S.lastBk)]];
-  if(simple())items=items.filter(([k])=>['rep','ops','exp','set'].includes(k)).map(([k,t,s])=>k==='ops'?[k,'Исправить ошибку','Отменить или исправить продажу, приём, оплату']:k==='rep'?[k,t.replace('Отчёты','Отчёт'),'Сколько продали и заработали']:[k,t,s]);
+  if(simple())items=[['prod','Все товары','Список, цены, остатки'],...items].filter(([k])=>['prod','rep','ops','exp','set'].includes(k)).map(([k,t,s])=>k==='ops'?[k,'Исправить ошибку','Отменить или исправить продажу, приём, оплату']:k==='rep'?[k,t.replace('Отчёты','Отчёт'),'Сколько продали и заработали']:[k,t,s]);
   return `${langChips()}${low.length?`<button class="card it" style="border-radius:14px;margin-bottom:12px;display:block" data-a="lowGo"><div class="nm" style="color:var(--warn)">Пора заказать: ${low.length}</div><div class="sub">${low.slice(0,6).map(p=>N(p.name)+' ('+qf(p.qty,p.unit)+')').join(', ')}${low.length>6?'…':''}</div></button>`:''}
   <div class="list">${items.map(([k,t,s])=>`<button class="it" data-a="sub" data-id="${k}"><div class="grow"><div class="nm">${t}</div><div class="sub" style="${(k==='exp'&&ex.length)||(k==='set'&&old)?'color:var(--bad)':''}">${s}</div></div><span aria-hidden="true" style="color:var(--mut);font-size:22px">›</span></button>`).join('')}</div>
   <div class="list"><button class="it" data-a="help"><div class="grow nm">Как пользоваться</div><span aria-hidden="true" style="color:var(--mut);font-size:22px">›</span></button><button class="it" data-a="policy"><div class="grow nm">Политика конфиденциальности</div><span aria-hidden="true" style="color:var(--mut);font-size:22px">›</span></button><button class="it" data-a="about"><div class="grow nm">О программе</div><span aria-hidden="true" style="color:var(--mut);font-size:22px">›</span></button></div>
@@ -883,6 +925,9 @@ async function decodeFile(f){$('#scMsg').textContent='Распознаю…';
 
 /* ================= язык: русский / тоҷикӣ ================= */
 const TG_EX={
+'Главная':'Асосӣ','Итоги':'Натиҷа','Заканчивается:':'Тамом мешавад:','Назад':'Бозгашт','Настройки и другое':'Танзимот ва дигар','Сегодня продали':'Имрӯз фурӯхтед','Продаж ещё не было':'Ҳанӯз фурӯш набуд','С чего начать?':'Аз чӣ оғоз кунем?','Нажмите «Привезли» и добавьте товары, которые есть в магазине.':'«Оварданд»-ро пахш кунед ва молҳоеро, ки дар мағоза ҳастанд, илова кунед.',
+'Продать':'Фурӯхтан','Сканировать товар и принять деньги':'Молро скан кардан ва пул гирифтан','Привезли товар':'Мол оварданд','Добавить товар на склад':'Илова кардани мол ба анбор','Кто сколько должен':'Кӣ чӣ қадар қарздор аст','Итоги дня':'Натиҷаи рӯз','Сколько продали и заработали':'Чӣ қадар фурӯхтед ва фоида кардед','Все товары':'Ҳамаи молҳо','Исправить':'Ислоҳ кардан','Список, цены, остатки':'Рӯйхат, нарх, бақия',
+'Оплачено наличными':'Нақд пардохт шуд','Другое':'Дигар','Очистить чек':'Тоза кардани чек','Сейчас загружен пример данных. Перед работой сотрите его: ⚙ → Настройки.':'Ҳозир маълумоти намунавӣ бор шудааст. Пеш аз кор онро нест кунед: ⚙ → Танзимот.',
 'Продажа':'Фурӯш','Приём товара':'Қабули мол','Приём':'Қабул','Простой':'Содда','Полный (для опытных)':'Пурра (барои ботаҷрибаҳо)','Режим программы':'Реҷаи барнома','Полный режим включён':'Реҷаи пурра фаъол шуд','Простой режим включён':'Реҷаи содда фаъол шуд','Показаны все функции.':'Ҳамаи имконот нишон дода шудаанд.',
 'Показано только самое нужное. В полном режиме есть приход по накладной, списание, инвентаризация, расходы и подробные отчёты.':'Танҳо чизҳои зарурӣ нишон дода шудаанд. Дар реҷаи пурра воридот аз рӯи борхат, хориҷкунӣ, барӯйхатгирӣ, хароҷот ва ҳисоботи муфассал ҳаст.',
 'Привезли товар? Отсканируйте его или найдите по названию — и укажите, сколько привезли.':'Мол оварданд? Онро скан кунед ё аз рӯи ном ёбед — ва нависед, ки чӣ қадар оварданд.','+ Новый товар, которого ещё нет':'+ Моли нав, ки ҳанӯз нест','Последние приёмы':'Қабулҳои охирин',
@@ -972,7 +1017,7 @@ const TG_EX={
 'Фарход (пример)':'Фарҳод (намуна)','Мадина (пример)':'Мадина (намуна)','Сухроб (пример)':'Суҳроб (намуна)','Оптовая база (пример)':'Анбори яклухт (намуна)','Хлебозавод (пример)':'Заводи нон (намуна)','— выберите —':'— интихоб кунед —','Язык':'Забон','Принять:':'Қабул:','нужен PIN':'PIN лозим','Наценка':'Иловапулӣ','Списать:':'Хориҷ кардан:',
 };
 const TG_PH=[
-['Исправление чека от ','Ислоҳи чек аз '],['Принять: ','Қабул: '],['теперь есть ','ҳозир ҳаст '],['Сейчас есть: ','Ҳозир ҳаст: '],['Принято: ','Қабул шуд: '],[' · теперь есть ',' · ҳозир ҳаст '],['Сколько привезли, ','Чӣ қадар оварданд, '],['Долг поставщику: ','Қарз ба таъминкунанда: '],['Средний чек ','Чеки миёна '],['Исправление прихода от ','Ислоҳи воридот аз '],['. Измените товары и проведите заново.','. Молҳоро тағйир диҳед ва аз нав гузаронед.'],['. Измените строки и проведите заново.','. Сатрҳоро тағйир диҳед ва аз нав гузаронед.'],['Исправить: ','Ислоҳ: '],['Партия: ','Партия: '],
+['Исправление чека от ','Ислоҳи чек аз '],['Продано: ','Фурӯхта шуд: '],['Чеков: ','Чекҳо: '],['Заканчивается: ','Тамом мешавад: '],[' и ещё ',' ва боз '],['Срок годности: ','Мӯҳлати истифода: '],[' — посмотреть',' — дидан'],['Вам должны ','Ба шумо қарздоранд '],['Принять: ','Қабул: '],['теперь есть ','ҳозир ҳаст '],['Сейчас есть: ','Ҳозир ҳаст: '],['Принято: ','Қабул шуд: '],[' · теперь есть ',' · ҳозир ҳаст '],['Сколько привезли, ','Чӣ қадар оварданд, '],['Долг поставщику: ','Қарз ба таъминкунанда: '],['Средний чек ','Чеки миёна '],['Исправление прихода от ','Ислоҳи воридот аз '],['. Измените товары и проведите заново.','. Молҳоро тағйир диҳед ва аз нав гузаронед.'],['. Измените строки и проведите заново.','. Сатрҳоро тағйир диҳед ва аз нав гузаронед.'],['Исправить: ','Ислоҳ: '],['Партия: ','Партия: '],
 ['Взял в долг (оплатил ','Ба қарз гирифт (пардохт '],['Останется долг поставщику: ','Қарз ба таъминкунанда мемонад: '],['По этому чеку есть возвраты на ','Аз ин чек бозгардонӣ ҳаст ба маблағи '],['Нельзя списать больше остатка (','Аз бақия зиёд хориҷ кардан мумкин нест ('],['Этот штрихкод уже у товара «','Ин штрих-код аллакай дар моли «'],['Заменить данные копией (','Маълумотро бо нусха иваз кунем ('],
 ['партий истекают в течение недели','партия дар давоми ҳафта тамом мешавад'],['Поставщиков с долгом: ','Таъминкунандагон бо қарз: '],['Фактически на полке, ','Дар раф воқеан, '],['Сумма больше долга (','Маблағ аз қарз зиёд аст ('],['Цена закупки за ','Нархи харид барои '],['сейчас на складе ','ҳозир дар анбор '],['Проверено сегодня','Имрӯз санҷида шуд'],['Последняя копия: ','Нусхаи охирин: '],
 ['склад по закупке ','анбор бо нархи харид '],[' по закупочной цене',' бо нархи харид'],['Оплата принята: ','Пардохт қабул шуд: '],['Возврат оформлен: ','Бозгардонӣ сабт шуд: '],['Отменить продажу','Бекор кардани фурӯш'],['Отменить операцию','Бекор кардани амалиёт'],['Провести приход на ','Гузаронидани воридот ба маблағи '],
@@ -1005,7 +1050,7 @@ const langChips=()=>`<div class="card"><div class="sub" style="margin-bottom:8px
 
 
 /* ================= первый запуск, политика, помощь ================= */
-const POLICY_V=1;const APP_V='2.0',APP_D='14.12.2026';
+const POLICY_V=1;const APP_V='2.1',APP_D='14.12.2026';
 const POL={
 ru:`<h3>Политика конфиденциальности и условия использования</h3><p class="sub">Программа «Учёт магазина» · версия политики 1 от 14.12.2026 · разработчик: Рахматов В. (Telegram: VaysRahmatov)</p>
 <h3>1. Какие данные есть в программе</h3><p>Только то, что вы вводите сами: товары, цены, остатки, продажи, приходы, расходы, долги, имена и телефоны покупателей и поставщиков.</p>

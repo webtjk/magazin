@@ -1,4 +1,4 @@
-const C='shop-v9';
+const C='shop-v10';
 const A=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./zxing.min.js'];
 /* при установке берём файлы прямо с сервера, мимо кэша телефона */
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>{if(r.ok)return c.put(u,r)}).catch(()=>{})))));self.skipWaiting()});
