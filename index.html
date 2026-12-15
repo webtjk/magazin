@@ -148,7 +148,7 @@ const fdate=s=>{const d=parseDay(s);return `${pad(d.getDate())}.${pad(d.getMonth
 const ftime=t=>{const d=new Date(t);return `${pad(d.getDate())}.${pad(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const I={cart:'<path d="M3 4h2l2.4 11h10.2L20 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M14 8v8M17 8v8"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
 const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
-const UNITS=['шт','кг','л','м','уп'];
+const UNITS=['шт','кг','л','м','уп'];const UNAME={'шт':'поштучно (шт)','кг':'на вес (кг)','л':'на литры (л)','м':'на метры (м)','уп':'упаковками (уп)'};
 const TL={sale:'Продажа',ret:'Возврат от покупателя',in:'Приход',spay:'Оплата поставщику',pay:'Оплата долга',debt:'Долг вручную',wo:'Списание',adj:'Корректировка',exp:'Расход'};
 const PL={cash:'наличные',card:'карта / перевод',debt:'в долг'};
 const EXPC=['Аренда','Свет, газ, вода','Зарплата','Транспорт','Налоги','Хозтовары','Другое'];
@@ -251,9 +251,10 @@ function expTag(e){const d=daysLeft(e);if(d<0)return '<span class="tag bad">Пр
 
 /* ================= интерфейс ================= */
 let tab='pos',sub=null,q='';
-const titles={pos:'Касса',in:'Приход',prod:'Товары',debt:'Долги',more:'Ещё',rep:'Отчёты',ops:'История',exp:'Сроки годности',wo:'Списание',inv:'Инвентаризация',exps:'Расходы',set:'Настройки'};
+const titles={pos:'Продажа',in:'Приём товара',prod:'Товары',debt:'Долги',more:'Ещё',rep:'Отчёты',ops:'История',exp:'Сроки годности',wo:'Списание',inv:'Инвентаризация',exps:'Расходы',set:'Настройки'};
 const V={},ACT={};
 const scr=()=>sub||tab;
+const simple=()=>S.mode!=='full';
 function go(t,s){tab=t;sub=s||null;q='';render();window.scrollTo(0,0)}
 function render(){
   $('#title').textContent=titles[scr()];$('#shop').textContent=(tg()&&S.shop==='Мой магазин')?'Мағозаи ман':S.shop;$('#back').hidden=!sub;
@@ -287,7 +288,7 @@ function match(s){const l=s.toLowerCase().trim();if(!l)return[];return live().fi
 function results(s){if(!s.trim())return'';const m=match(s);
   return m.length?`<div class="list">${m.map(p=>`<button class="it" data-a="pick" data-id="${p.id}"><div class="grow"><div class="nm">${N(p.name)}</div><div class="sub">${esc(p.barcode||'без штрихкода')}</div></div><div class="num"><div>${money(p.sell)}</div><div class="sub" style="${p.qty<=0?'color:var(--bad)':''}">${qf(p.qty,p.unit)}</div></div></button>`).join('')}</div>`
   :`<div class="card row"><div class="grow sub">Ничего не найдено</div><button class="btn" data-a="newFromQ">Создать товар</button></div>`}
-function pick(id){q='';const t=scr();if(t==='pos')return addCart(id);render();if(t==='in')lineSheet(id);else if(t==='wo')woSheet(id);else if(t==='inv')invSheet(id);else prodSheet(id)}
+function pick(id){q='';const t=scr();if(t==='pos')return addCart(id);render();if(t==='in')(simple()&&!(S.fix&&S.fix.type==='in')?quickRecv(id):lineSheet(id));else if(t==='wo')woSheet(id);else if(t==='inv')invSheet(id);else prodSheet(id)}
 let pending=null;
 function onCode(code){code=String(code).trim();if(!code)return;const p=byCode(code),t=scr();
   if(p)return pick(p.id);
@@ -309,10 +310,10 @@ V.pos=()=>{const cart=S.cart,quick=live().filter(p=>p.fav).slice(0,30);
   ${instBanner()}${searchRow('Штрихкод или название','scanPos')}
   <div id="res">${results(q)}</div>
   ${quick.length?`<div class="sec">Быстрые товары</div><div class="quick">${quick.map(p=>`<button data-a="pick" data-id="${p.id}">${N(p.name)}<span>${money(p.sell)}${p.unit!=='шт'?' / '+p.unit:''}</span></button>`).join('')}</div>`:''}
-  <div class="row" style="margin:4px 0 0"><div class="sec grow" style="margin:12px 2px 8px">Чек${cart.length?' · '+cart.length+' поз.':''}</div><button class="chip" data-a="free">+ Товар не из базы</button><button class="chip" data-a="retFind">↩ Возврат</button></div>
+  <div class="row" style="margin:4px 0 0"><div class="sec grow" style="margin:12px 2px 8px">Чек${cart.length?' · '+cart.length+' поз.':''}</div>${simple()?'':'<button class="chip" data-a="free">+ Товар не из базы</button>'}<button class="chip" data-a="retFind">↩ Возврат</button></div>
   ${cart.length?`<div class="list">${cart.map((c,i)=>{const p=P(c.pid);const u=p?p.unit:'шт';return `<div class="it"><div class="grow"><div class="nm">${esc(p?p.name:c.name)}</div><div class="sub">${money(c.price)} × ${qf(c.qty,u)} = <b>${money(c.price*c.qty)}</b>${p&&c.qty>p.qty?` · <span style="color:var(--bad)">на складе ${qf(p.qty,u)}</span>`:''}${!p?' · не из базы':''}</div></div><div class="qty"><button data-a="cm" data-id="${i}" aria-label="Меньше">−</button><button class="v" data-a="cq" data-id="${i}" aria-label="Количество и цена">${r3(c.qty)}</button><button data-a="cp" data-id="${i}" aria-label="Больше">+</button></div></div>`}).join('')}</div>
   <div class="paybar"><div class="row"><div class="grow"><div class="sub">Итого</div><div class="big">${money(cartTotal())}</div></div><button class="btn" data-a="clearCart">Сброс</button><button class="btn p" data-a="pay">Оплата</button></div></div>`
-  :live().length?`<div class="empty card">Отсканируйте товар или нажмите на быструю кнопку</div>`:`<div class="card"><div class="nm" style="font-size:18px">Первые шаги</div><p class="sub" style="margin:4px 0 10px">Товаров пока нет. Добавьте их одним из способов:</p><button class="btn p w" data-a="tab" data-id="in">Принять товар от поставщика (Приход)</button><button class="btn w mt" data-a="goNewProd">Добавить товар вручную</button><button class="btn w mt" data-a="help">Как пользоваться программой</button></div>`}`};
+  :live().length?`<div class="empty card">Отсканируйте товар или нажмите на быструю кнопку</div>`:`<div class="card"><div class="nm" style="font-size:18px">Первые шаги</div><p class="sub" style="margin:4px 0 10px">Товаров пока нет. Добавьте их одним из способов:</p><button class="btn p w" data-a="tab" data-id="in">Принять товар</button><button class="btn w mt" data-a="goNewProd">Добавить товар вручную</button><button class="btn w mt" data-a="help">Как пользоваться программой</button></div>`}`};
 ACT.goNewProd=()=>{go('prod');prodSheet(null,'',null)};
 function addCart(pid,silent){const p=P(pid);if(!p)return;const w=p.unit==='кг'||p.unit==='л'||p.unit==='м';let i=S.cart.findIndex(x=>x.pid===pid);
   if(i<0){S.cart.push({pid,qty:1,price:p.sell||0});i=S.cart.length-1}else if(!w)S.cart[i].qty=r3(S.cart[i].qty+1);
@@ -369,7 +370,7 @@ ACT.doSale=()=>{if(!S.cart.length||!sheetOn())return;const tot=cartTotal();let c
   S.cart=[];save();closeSheet();toast('Продажа проведена'+(pm==='cash'&&got>tot?' · сдача '+money(got-tot):''));render()};
 
 /* ================= ПРИХОД ================= */
-V.in=()=>{const d=S.draft;d.lines=d.lines.filter(l=>P(l.pid));const sum=d.lines.reduce((s,l)=>s+l.qty*l.buy,0);
+V.in=()=>{if(simple()&&!(S.fix&&S.fix.type==='in'))return V.inS();const d=S.draft;d.lines=d.lines.filter(l=>P(l.pid));const sum=d.lines.reduce((s,l)=>s+l.qty*l.buy,0);
   const last=S.ops.filter(o=>o.type==='in').slice(-5).reverse();
   return `${S.fix&&S.fix.type==='in'?`<div class="note" style="background:var(--ink);color:var(--bg)">Исправление прихода от ${ftime(S.fix.t)}. Измените строки и проведите заново. <button class="chip" data-a="fixCancel" style="margin-top:6px">Отменить исправление</button></div>`:''}<label for="sup" style="margin-top:0">Поставщик</label><input id="sup" data-i="sup" list="sups" value="${esc(d.sup)}" placeholder="Название фирмы или имя" autocomplete="off"><datalist id="sups">${S.suppliers.filter(s=>!s.del).map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist>
   <div style="height:10px"></div>${searchRow('Штрихкод или название','scanGo')}
@@ -380,6 +381,26 @@ V.in=()=>{const d=S.draft;d.lines=d.lines.filter(l=>P(l.pid));const sum=d.lines.
   <div class="paybar"><div class="row"><div class="grow"><div class="sub">Сумма прихода</div><div class="big">${money(sum)}</div></div><button class="btn" data-a="clearIn">Сброс</button><button class="btn p" data-a="postIn">Провести</button></div></div>`
   :`<div class="empty card">Сканируйте товары из накладной по одному. Если штрихкода нет в базе, программа предложит создать товар.<br><br><button class="btn" data-a="newProd">+ Новый товар</button></div>`}
   ${last.length?`<div class="sec">Последние приходы</div><div class="list">${last.map(opRow).join('')}</div>`:''}`};
+V.inS=()=>{const last=S.ops.filter(o=>o.type==='in').slice(-8).reverse();
+  return `<p class="sub" style="margin:0 2px 10px">Привезли товар? Отсканируйте его или найдите по названию — и укажите, сколько привезли.</p>
+  ${searchRow('Штрихкод или название','scanGo')}<div id="res">${results(q)}</div>
+  <button class="btn w" data-a="newProd" style="margin-bottom:12px">+ Новый товар, которого ещё нет</button>
+  ${last.length?`<div class="sec">Последние приёмы</div><div class="list">${last.map(opRow).join('')}</div>`:''}`};
+let qrP=null;
+function quickRecv(pid){const p=P(pid);qrP=pid;
+  sheet(`<h2>Принять: ${N(p.name)}</h2><div class="sub">Сейчас есть: ${qf(p.qty,p.unit)}</div>
+  <div class="g2"><div><label for="rQ">Сколько привезли, ${p.unit}</label><input id="rQ" inputmode="decimal"></div><div><label for="rS">Цена продажи</label><input id="rS" inputmode="decimal" value="${p.sell||''}"></div></div>
+  <details class="card" style="margin-top:12px"><summary style="font-weight:600;cursor:pointer;min-height:32px">Цена закупки, срок, поставщик (необязательно)</summary>
+  <div class="g2"><div><label for="rB">За сколько купили</label><input id="rB" inputmode="decimal" value="${p.buy||''}"></div><div><label for="rE">Годен до</label><input id="rE" type="date"></div></div>
+  <label for="rSup">Поставщик</label><input id="rSup" list="sups3" placeholder="Название фирмы или имя" autocomplete="off"><datalist id="sups3">${S.suppliers.filter(s=>!s.del).map(s=>`<option value="${esc(s.name)}">`).join('')}</datalist>
+  <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="rDebt"> Взяли в долг, ещё не заплатили</label></details>
+  <button class="btn p w" style="margin-top:14px" data-a="qrOk">Принять на склад</button>`,()=>focusIn('#rQ'))}
+ACT.qrOk=()=>{const p=P(qrP);const qn=r3(num($('#rQ').value)),sell=r2(num($('#rS').value)),buy=r2(num($('#rB').value)),exp=$('#rE').value,debt=$('#rDebt').checked,sn=$('#rSup').value.trim();
+  if(qn<=0)return toast('Напишите, сколько привезли');if(sell<=0)return toast('Укажите цену продажи');
+  if(debt&&!sn){$('#rB').closest('details').open=true;toast('Напишите, у кого взяли в долг');$('#rSup').focus();return}
+  const sp=supByName(sn,true);const b=addBatch(p.id,qn,exp,buy);p.sell=sell;if(buy)p.buy=buy;const tot=r2(qn*buy);
+  addOp({type:'in',sup:sp?sp.name:'',supId:sp?sp.id:null,items:[{pid:p.id,qty:qn,price:buy,exp,b:[[b.id,qn]]}],total:tot,paid:debt?0:tot,pm:'cash'});
+  closeSheet();q='';render();toast('Принято: '+qf(qn,p.unit)+' · теперь есть '+qf(p.qty,p.unit))};
 let lineIdx=null,linePid=null;
 function lineSheet(pid,idx){const p=P(pid);linePid=pid;lineIdx=idx??null;const l=lineIdx!=null?S.draft.lines[lineIdx]:{qty:'',buy:p.buy||'',sell:p.sell||'',exp:''};
   sheet(`<h2>${N(p.name)}</h2><div class="sub">${p.barcode?esc(p.barcode)+' · ':''}сейчас на складе ${qf(p.qty,p.unit)}</div>
@@ -438,24 +459,29 @@ function moves(pid,since){const m={in:0,sold:0,wo:0,adj:0};for(const o of S.ops)
   if(o.type==='in')m.in+=i.qty;else if(o.type==='sale')m.sold+=i.qty;else if(o.type==='ret')m.sold-=i.qty;else if(o.type==='wo')m.wo+=i.qty;else if(o.type==='adj')m.adj+=i.qty}}
   for(const k in m)m[k]=r3(m[k]);return m}
 let editId=null,prodCb=null;
-function prodSheet(id,code,then,name){const p=id?P(id):null;editId=id;prodCb=then||null;const start=!p&&scr()==='prod';
+function prodSheet(id,code,then,name){const p=id?P(id):null;editId=id;prodCb=then||null;const start=!p&&scr()==='prod';const sm=simple();
   const bs=p?fifo(id):[];const m=p?moves(id,Date.now()-30*864e5):null;
   const hist=p?S.ops.filter(o=>o.items&&o.items.some(i=>i.pid===id)).slice(-8).reverse():[];
-  sheet(`<h2>${p?N(p.name):'Новый товар'}</h2>
-  ${p?`<div class="kpi" style="margin-top:8px"><div><span class="sub">Остаток</span><b style="color:${p.qty<0?'var(--bad)':'inherit'}">${qf(p.qty,p.unit)}</b></div><div><span class="sub">Цена продажи</span><b>${money(p.sell)}</b></div></div>
-  <div class="card lines"><div class="sub">За последние 30 дней</div><div><span>Привезли</span><b>${qf(m.in,p.unit)}</b></div><div><span>Продали</span><b>${qf(m.sold,p.unit)}</b></div><div><span>Списали</span><b>${qf(m.wo,p.unit)}</b></div>${m.adj?`<div><span>Инвентаризация</span><b>${m.adj>0?'+':''}${qf(m.adj,p.unit)}</b></div>`:''}</div>
-  ${p.qty<0?'<p class="sub" style="color:var(--bad)">Остаток в минусе: продали больше, чем было оприходовано. Проведите приход или инвентаризацию.</p>':''}`:''}
-  <label for="fN">Название</label><input id="fN" value="${esc(p?p.name:name)}" placeholder="Например, Молоко 1 л">
-  <label for="fB">Штрихкод</label><div class="row"><input id="fB" inputmode="numeric" value="${esc(p?p.barcode:code)}" placeholder="Пусто — товар без штрихкода"><button class="ib" data-a="fScan" aria-label="Сканировать штрихкод">${ico('scan')}</button></div>
-  <button class="btn w mt" data-a="fGen">Нет штрихкода? Создать для наклейки</button>
-  <div class="g2"><div><label for="fU">Единица</label><select id="fU">${UNITS.map(u=>`<option value="${u}" ${u===(p?p.unit:'шт')?'selected':''}>${u}</option>`).join('')}</select></div><div><label for="fM">Предупредить, когда останется</label><input id="fM" inputmode="decimal" value="${p&&p.min?p.min:''}" placeholder="например, 5"></div></div>
-  <div class="g2"><div><label for="fBy">Цена закупки</label><input id="fBy" inputmode="decimal" value="${p&&p.buy?p.buy:''}"></div><div><label for="fS">Цена продажи</label><input id="fS" inputmode="decimal" value="${p&&p.sell?p.sell:''}"></div></div>
+  const adv=(t,x)=>sm?`<details class="card" style="margin-top:12px"><summary style="font-weight:600;cursor:pointer;min-height:32px">${t}</summary>${x}</details>`:x;
+  const stats30=p?`<div class="card lines"><div class="sub">За последние 30 дней</div><div><span>Привезли</span><b>${qf(m.in,p.unit)}</b></div><div><span>Продали</span><b>${qf(m.sold,p.unit)}</b></div><div><span>Списали</span><b>${qf(m.wo,p.unit)}</b></div>${m.adj?`<div><span>Инвентаризация</span><b>${m.adj>0?'+':''}${qf(m.adj,p.unit)}</b></div>`:''}</div>`:'';
+  const batches=bs.length?`<div class="sec">Партии на складе</div><div class="list">${bs.map(b=>`<button class="it" data-a="bEdit" data-id="${b.id}"><div class="grow">${qf(b.qty,p.unit)} <span class="sub">· закуп ${money(b.buy)} · ${new Date(b.t).toLocaleDateString('ru-RU')}</span></div>${b.exp?expTag(b.exp):'<span class="sub">без срока</span>'}</button>`).join('')}</div>`:'';
+  const history=hist.length?`<div class="sec">Последние операции</div><div class="list">${hist.map(o=>{const i=o.items.find(x=>x.pid===id);const sg=o.type==='sale'||o.type==='wo'||(o.type==='adj'&&i.qty<0)?'−':'+';return `<button class="it${o.void?' void':''}" data-a="op" data-id="${o.id}"><div class="grow"><div class="nm">${TL[o.type]}</div><div class="sub">${ftime(o.t)}</div></div><div class="num">${sg}${qf(Math.abs(i.qty),p.unit)}</div></button>`}).join('')}</div>`:'';
+  const extra=`<div class="g2"><div><label for="fBy">${sm?'За сколько купили':'Цена закупки'}</label><input id="fBy" inputmode="decimal" value="${p&&p.buy?p.buy:''}" placeholder="${sm?'необязательно':''}"></div><div><label for="fM">Предупредить, когда останется</label><input id="fM" inputmode="decimal" value="${p&&p.min?p.min:''}" placeholder="например, 5"></div></div>
   <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;margin-top:14px"><input type="checkbox" id="fF" style="width:22px;min-height:22px;flex:none" ${(p?p.fav:!code)?'checked':''}> Быстрая кнопка в кассе</label>
-  ${start?`<div class="sec">Если товар уже лежит в магазине</div><div class="g2"><div><label for="fQ">Сейчас на складе</label><input id="fQ" inputmode="decimal" placeholder="0"></div><div><label for="fE">Годен до</label><input id="fE" type="date"></div></div>`:''}
+  <button class="btn w mt" data-a="fGen">Нет штрихкода? Создать для наклейки</button>
+  ${p?`<button class="btn w mt" data-a="label">Ценник со штрихкодом</button>`:''}${p&&sm?stats30+batches+history:''}`;
+  sheet(`<h2>${p?N(p.name):'Новый товар'}</h2>
+  ${p?`<div class="kpi" style="margin-top:8px"><div><span class="sub">Осталось</span><b style="color:${p.qty<0?'var(--bad)':'inherit'}">${qf(p.qty,p.unit)}</b></div><div><span class="sub">Цена</span><b>${money(p.sell)}</b></div></div>
+  <button class="btn w" data-a="fixQty">Исправить остаток</button>
+  ${sm?'':stats30}
+  ${p.qty<0?'<p class="sub" style="color:var(--bad)">Остаток в минусе: продали больше, чем было принято. Примите товар или исправьте остаток.</p>':''}`:''}
+  <label for="fN">Название</label><input id="fN" value="${esc(p?p.name:name)}" placeholder="Например, Молоко 1 л">
+  <div class="g2"><div><label for="fS">Цена продажи</label><input id="fS" inputmode="decimal" value="${p&&p.sell?p.sell:''}"></div><div><label for="fU">Как продаём</label><select id="fU">${UNITS.map(u=>`<option value="${u}" ${u===(p?p.unit:'шт')?'selected':''}>${UNAME[u]}</option>`).join('')}</select></div></div>
+  ${start?`<div class="g2"><div><label for="fQ">Сколько есть сейчас</label><input id="fQ" inputmode="decimal" placeholder="0"></div><div><label for="fE">Годен до</label><input id="fE" type="date"></div></div>`:''}
+  <label for="fB">Штрихкод</label><div class="row"><input id="fB" inputmode="numeric" value="${esc(p?p.barcode:code)}" placeholder="${sm?'Можно оставить пустым':'Пусто — товар без штрихкода'}"><button class="ib" data-a="fScan" aria-label="Сканировать штрихкод">${ico('scan')}</button></div>
+  ${adv('Дополнительно',extra)}
   <button class="btn p w" style="margin-top:14px" data-a="fSave">Сохранить</button>
-  ${p?`<button class="btn w mt" data-a="label">Ценник со штрихкодом</button><button class="btn w mt" data-a="fixQty">Исправить остаток</button>`:''}
-  ${bs.length?`<div class="sec">Партии на складе</div><div class="list">${bs.map(b=>`<button class="it" data-a="bEdit" data-id="${b.id}"><div class="grow">${qf(b.qty,p.unit)} <span class="sub">· закуп ${money(b.buy)} · ${new Date(b.t).toLocaleDateString('ru-RU')}</span></div>${b.exp?expTag(b.exp):'<span class="sub">без срока</span>'}</button>`).join('')}</div>`:''}
-  ${hist.length?`<div class="sec">Последние операции</div><div class="list">${hist.map(o=>{const i=o.items.find(x=>x.pid===id);const sg=o.type==='sale'||o.type==='wo'||(o.type==='adj'&&i.qty<0)?'−':'+';return `<button class="it${o.void?' void':''}" data-a="op" data-id="${o.id}"><div class="grow"><div class="nm">${TL[o.type]}</div><div class="sub">${ftime(o.t)}</div></div><div class="num">${sg}${qf(Math.abs(i.qty),p.unit)}</div></button>`}).join('')}</div>`:''}
+  ${sm?'':batches+history}
   ${p?'<button class="btn d w mt" data-a="fDel">Удалить товар</button>':''}`,()=>{if(!p)focusIn('#fN')})}
 ACT.fixQty=()=>invSheet(editId);
 let curB=null;
@@ -550,7 +576,8 @@ ACT.supPay=()=>{const a=r2(num($('#sA').value));if(a<=0)return toast('Укажи
 
 /* ================= ЕЩЁ ================= */
 V.more=()=>{const ex=expSoon(),low=lowList(),old=!S.lastBk||Date.now()-S.lastBk>7*864e5,lk=S.pin&&!isOwner();
-  const items=[['rep','Отчёты'+(lk?' · нужен PIN':''),'Выручка, прибыль, деньги в кассе, движение товаров'],['ops','История операций','Все продажи и приходы, возвраты, отмена ошибок'],['exp','Сроки годности',ex.length?ex.length+' партий истекают в течение недели':'Ближайшие сроки в порядке'],['wo','Списание','Просрочка, брак, порча'],['inv','Инвентаризация','Пересчёт товара на полках'],['exps','Расходы','Аренда, свет, зарплата и другое'],['set','Настройки и резервная копия'+(lk?' · нужен PIN':''),old?'Пора сделать резервную копию':'Копия от '+ftime(S.lastBk)]];
+  let items=[['rep','Отчёты'+(lk?' · нужен PIN':''),'Выручка, прибыль, деньги в кассе, движение товаров'],['ops','История операций','Все продажи и приходы, возвраты, отмена ошибок'],['exp','Сроки годности',ex.length?ex.length+' партий истекают в течение недели':'Ближайшие сроки в порядке'],['wo','Списание','Просрочка, брак, порча'],['inv','Инвентаризация','Пересчёт товара на полках'],['exps','Расходы','Аренда, свет, зарплата и другое'],['set','Настройки и резервная копия'+(lk?' · нужен PIN':''),old?'Пора сделать резервную копию':'Копия от '+ftime(S.lastBk)]];
+  if(simple())items=items.filter(([k])=>['rep','ops','exp','set'].includes(k)).map(([k,t,s])=>k==='ops'?[k,'Исправить ошибку','Отменить или исправить продажу, приём, оплату']:k==='rep'?[k,t.replace('Отчёты','Отчёт'),'Сколько продали и заработали']:[k,t,s]);
   return `${langChips()}${low.length?`<button class="card it" style="border-radius:14px;margin-bottom:12px;display:block" data-a="lowGo"><div class="nm" style="color:var(--warn)">Пора заказать: ${low.length}</div><div class="sub">${low.slice(0,6).map(p=>N(p.name)+' ('+qf(p.qty,p.unit)+')').join(', ')}${low.length>6?'…':''}</div></button>`:''}
   <div class="list">${items.map(([k,t,s])=>`<button class="it" data-a="sub" data-id="${k}"><div class="grow"><div class="nm">${t}</div><div class="sub" style="${(k==='exp'&&ex.length)||(k==='set'&&old)?'color:var(--bad)':''}">${s}</div></div><span aria-hidden="true" style="color:var(--mut);font-size:22px">›</span></button>`).join('')}</div>
   <div class="list"><button class="it" data-a="help"><div class="grow nm">Как пользоваться</div><span aria-hidden="true" style="color:var(--mut);font-size:22px">›</span></button><button class="it" data-a="policy"><div class="grow nm">Политика конфиденциальности</div><span aria-hidden="true" style="color:var(--mut);font-size:22px">›</span></button><button class="it" data-a="about"><div class="grow nm">О программе</div><span aria-hidden="true" style="color:var(--mut);font-size:22px">›</span></button></div>
@@ -581,7 +608,7 @@ V.rep=()=>{const s=since(rp),r=stats(s);const k=(l,v,c)=>`<div><span class="sub"
   <div class="kpi"><div><span class="sub">Продали на</span><b>${money(r.rev)}</b><span class="sub">чеков ${r.n}</span></div><div><span class="sub">Заработали</span><b style="color:${r.net<0?'var(--bad)':'var(--ok)'}">${money(r.net)}</b><span class="sub">после всех расходов</span></div></div>
   <div class="card row"><div class="grow"><div class="sub">Наличных в кассе прибавилось</div><div class="big" style="font-size:26px">${r.mc>0?'+':''}${money(r.mc)}</div></div></div>
   <details class="card"><summary style="font-weight:600;cursor:pointer;min-height:32px">Подробный расчёт прибыли</summary><div class="lines" style="margin-top:8px">${L('Выручка',money(r.rev))}${r.ret?L('в т.ч. возвраты','−'+money(r.ret),'var(--bad)'):''}${L('Себестоимость проданного','−'+money(r.cogs))}${L('Валовая прибыль',money(r.gross),'','tot')}${L('Списания','−'+money(r.wo),r.wo?'var(--bad)':'')}${r.inv?L('Инвентаризация',(r.inv>0?'+':'')+money(r.inv),r.inv<0?'var(--bad)':'var(--ok)'):''}${L('Расходы','−'+money(r.exp),r.exp?'var(--bad)':'')}${L('Чистая прибыль',money(r.net),r.net<0?'var(--bad)':'','tot')}</div><p class="sub">Средний чек ${money(r.n?(r.rev+r.ret)/r.n:0)}</p></details>
-  <div class="sec">Деньги за период</div>
+  ${simple()?'<details><summary class="btn w" style="display:grid;place-items:center;margin-bottom:12px">Подробный отчёт</summary>':''}<div class="sec">Деньги за период</div>
   <div class="kpi">${k('Наличные',(r.mc>0?'+':'')+money(r.mc))}${k('Карта / перевод',(r.mk>0?'+':'')+money(r.mk))}${k('Отдано в долг',money(r.debtOut),r.debtOut?'var(--bad)':'')}${k('Возвращено долгов',money(r.debtIn),r.debtIn?'var(--ok)':'')}${k('Закуплено товара',money(r.bought))}${k('Расходы',money(r.exp))}</div>
   <p class="sub" style="margin-top:-4px">«Наличные» — сколько наличных прибавилось в кассе: продажи и долги минус возвраты, оплаты поставщикам и расходы наличными.${rp==='d'?' Сравните с деньгами в ящике в конце дня.':''}</p>
   ${dl.length?`<div class="sec">Выручка по дням</div><div class="card">${dl.slice().reverse().map(x=>`<div class="br"><span class="sub" style="width:44px;flex:none">${x.slice(8)}.${x.slice(5,7)}</span><span class="tr"><i style="width:${Math.max(0,(r.days[x]||0))/dm*100}%"></i></span><span class="num" style="width:96px">${money(r.days[x]||0)}</span></div>`).join('')}</div>`:''}
@@ -592,7 +619,7 @@ V.rep=()=>{const s=since(rp),r=stats(s);const k=(l,v,c)=>`<div><span class="sub"
   ${dead.length?`<div class="sec">Не продавались за период</div><div class="card sub">${dead.map(p=>N(p.name)+' ('+qf(p.qty,p.unit)+')').join(', ')}</div>`:''}
   ${Object.keys(r.expCat).length?`<div class="sec">Расходы по статьям</div><div class="card lines">${Object.entries(r.expCat).map(([c,v])=>L(esc(c),money(v))).join('')}</div>`:''}
   <div class="sec">Склад сейчас</div><div class="kpi">${k('По закупке',money(stB))}${k('По цене продажи',money(stS))}</div>
-  <p class="sub">Себестоимость считается по цене закупки тех партий, которые реально проданы (сначала уходит товар с ближайшим сроком).</p>`};
+  ${simple()?'</details>':''}<p class="sub">Себестоимость считается по цене закупки тех партий, которые реально проданы (сначала уходит товар с ближайшим сроком).</p>`};
 ACT.rp=x=>{rp=x;render()};
 
 /* ---------- история ---------- */
@@ -727,7 +754,7 @@ function updInv(){const p=P(invP),v=$('#iF').value;if(v===''){$('#iD').textConte
 ACT.invSave=()=>{const p=P(invP),v=$('#iF').value;if(v==='')return toast('Введите количество');const fact=r3(num(v));if(fact<0)return toast('Количество не может быть отрицательным');const d=r3(fact-p.qty);
   if(d!==0){let b,cost=p.buy;if(d<0){const r=consume(p.id,-d);b=r.b;cost=r.cost}else{const x=addBatch(p.id,d,'',p.buy);b=[[x.id,d]]}
     addOp({type:'adj',note:'Инвентаризация',items:[{pid:p.id,qty:d,cost,b}],total:r2(d*cost)})}
-  if(!S.inv.ids.includes(p.id))S.inv.ids.push(p.id);save();closeSheet();toast(d===0?'Совпадает':'Остаток исправлен');render()};
+  if(!S.inv||S.inv.d!==today())S.inv={d:today(),ids:[]};if(!S.inv.ids.includes(p.id))S.inv.ids.push(p.id);save();closeSheet();toast(d===0?'Совпадает':'Остаток исправлен');render()};
 
 /* ---------- расходы ---------- */
 let xpm='cash';
@@ -742,7 +769,7 @@ ACT.xpm=k=>{xpm=k;setChips('xpm',k)};
 ACT.xAdd=()=>{const a=r2(num($('#xA').value));if(a<=0)return toast('Укажите сумму');addOp({type:'exp',total:a,cat:$('#xC').value,note:$('#xN').value.trim(),pm:xpm});render();toast('Расход записан')};
 
 /* ---------- настройки ---------- */
-V.set=()=>`${langChips()}<label for="shopN" style="margin-top:0">Название магазина</label><input id="shopN" data-i="shop" value="${esc(S.shop)}">
+V.set=()=>`${langChips()}<div class="card"><div class="sub" style="margin-bottom:8px">Режим программы</div>${chips('mode',[['simple','Простой'],['full','Полный (для опытных)']],simple()?'simple':'full')}<p class="sub" style="margin:0">${simple()?'Показано только самое нужное. В полном режиме есть приход по накладной, списание, инвентаризация, расходы и подробные отчёты.':'Показаны все функции.'}</p></div><label for="shopN" style="margin-top:0">Название магазина</label><input id="shopN" data-i="shop" value="${esc(S.shop)}">
   <div class="sec">PIN владельца</div><div class="card"><p style="margin:0 0 10px">${S.pin?'PIN установлен. Без него нельзя открыть отчёты, настройки, отменить операцию или удалить товар.':'Поставьте PIN, если за кассой стоит продавец: без PIN он не увидит прибыль и не сможет отменять продажи.'}</p>
   <div class="row"><input id="pinNew" type="password" inputmode="numeric" placeholder="${S.pin?'Новый PIN':'PIN из 4–6 цифр'}" autocomplete="off"><button class="btn p" data-a="pinSet">${S.pin?'Сменить':'Поставить'}</button></div>
   ${S.pin?'<button class="btn w mt" data-a="pinOff">Убрать PIN</button>':''}</div>
@@ -757,6 +784,7 @@ V.set=()=>`${langChips()}<label for="shopN" style="margin-top:0">Названи�
   <button class="btn d w" data-a="wipe">Стереть все данные</button></div>
   <div class="list"><button class="it" data-a="policy"><div class="grow nm">Политика конфиденциальности</div></button><button class="it" data-a="about"><div class="grow nm">О программе</div></button></div>
   <p class="sub">Сканировать можно камерой телефона или Bluetooth/USB-сканером: он работает как клавиатура, просто сканируйте на любом экране. После первой загрузки программа работает без интернета.</p>`;
+ACT.mode=k=>{S.mode=k;save();render();toast(k==='full'?'Полный режим включён':'Простой режим включён')};
 ACT.pinSet=()=>{const v=$('#pinNew').value.trim();if(!/^\d{4,6}$/.test(v))return toast('PIN — от 4 до 6 цифр');S.pin=v;unlockedUntil=Date.now()+15*60e3;save();render();toast('PIN установлен. Запомните его!')};
 ACT.pinOff=async()=>{if(await ask('Убрать PIN?','Убрать')){S.pin='';save();render()}};
 ACT.bkDl=async()=>{if(window.top!==window)return ACT.bkCp();const name=`uchet-${today()}.json`,txt=JSON.stringify(S);
@@ -767,16 +795,16 @@ ACT.bkTxt=()=>sheet(`<h2>Восстановить из текста</h2><p class
 async function restoreFrom(txt){let o;try{o=JSON.parse(txt)}catch(e){return toast('Это не похоже на копию')}
   if(!o||!Array.isArray(o.products)||!Array.isArray(o.ops))return toast('Это не похоже на копию');
   if(!await ask(`Заменить данные копией (${o.products.filter(p=>!p.del).length} товаров, ${o.ops.length} операций)?`,'Заменить'))return;
-  const keep={lang:S.lang,policyV:S.policyV,policyAt:S.policyAt,camOk:S.camOk,hideInst:S.hideInst,obLang:S.obLang};S=Object.assign(blank(),o,{v:o.v||1},keep);migrate();flush();render();toast('Данные восстановлены')}
+  const keep={lang:S.lang,policyV:S.policyV,policyAt:S.policyAt,camOk:S.camOk,hideInst:S.hideInst,obLang:S.obLang,mode:S.mode};S=Object.assign(blank(),o,{v:o.v||1},keep);migrate();flush();render();toast('Данные восстановлены')}
 ACT.snaps=async()=>{const ks=await snapList();
   sheet(`<h2>Автокопии</h2><p class="sub">Программа сама сохраняет копию один раз в день (последние 7 дней) в памяти телефона. Помогает, если по ошибке что-то стёрли. От поломки телефона не спасает — для этого нужна обычная резервная копия.</p>
   ${ks.length?`<div class="list">${ks.map(k=>`<button class="it" data-a="snapGo" data-id="${k}"><div class="grow nm">${fdate(k.slice(5))}</div><span class="sub">восстановить</span></button>`).join('')}</div>`:'<div class="empty card">Автокопий пока нет</div>'}`)};
 ACT.snapGo=async k=>{const o=await snapGet(k);if(!o)return toast('Копия не найдена');restoreFrom(JSON.stringify(o))};
 ACT.bkTxtGo=()=>restoreFrom($('#bkT').value);
-ACT.wipe=async()=>{if(!await ask('Стереть все товары, продажи и долги?','Стереть всё','Это нельзя отменить. Сначала сделайте резервную копию.'))return;const keep={lang:S.lang,policyV:S.policyV,policyAt:S.policyAt,camOk:S.camOk,hideInst:S.hideInst,obLang:S.obLang};S=Object.assign(blank(),keep);S.wiped=true;flush();go('pos');toast('Данные стёрты')};
+ACT.wipe=async()=>{if(!await ask('Стереть все товары, продажи и долги?','Стереть всё','Это нельзя отменить. Сначала сделайте резервную копию.'))return;const keep={lang:S.lang,policyV:S.policyV,policyAt:S.policyAt,camOk:S.camOk,hideInst:S.hideInst,obLang:S.obLang,mode:S.mode};S=Object.assign(blank(),keep);S.wiped=true;flush();go('pos');toast('Данные стёрты')};
 
 /* ---------- пример ---------- */
-function loadDemo(){const keep={lang:S.lang,policyV:S.policyV,policyAt:S.policyAt,camOk:S.camOk,hideInst:S.hideInst,obLang:S.obLang};S=Object.assign(blank(),keep);const now=Date.now(),D=864e5,H=36e5;const d=n=>{const x=parseDay(today());x.setDate(x.getDate()+n);return dayStr(x)};
+function loadDemo(){const keep={lang:S.lang,policyV:S.policyV,policyAt:S.policyAt,camOk:S.camOk,hideInst:S.hideInst,obLang:S.obLang,mode:S.mode};S=Object.assign(blank(),keep);const now=Date.now(),D=864e5,H=36e5;const d=n=>{const x=parseDay(today());x.setDate(x.getDate()+n);return dayStr(x)};
   const L=[
    ['Хлеб','','шт',3,3.5,10,true,30,d(2)],['Лепёшка','','шт',2.5,3,10,true,25,d(1)],['Яйца','','шт',1.1,1.4,30,true,120,d(14)],
    ['Молоко 1 л (пакет)','*','шт',8,10,5,false,14,d(4)],['Кефир 0,5 л','*','шт',5,6.5,4,false,6,d(-1)],['Газировка 1,5 л','*','шт',9,12,6,false,24,d(120)],
@@ -855,6 +883,12 @@ async function decodeFile(f){$('#scMsg').textContent='Распознаю…';
 
 /* ================= язык: русский / тоҷикӣ ================= */
 const TG_EX={
+'Продажа':'Фурӯш','Приём товара':'Қабули мол','Приём':'Қабул','Простой':'Содда','Полный (для опытных)':'Пурра (барои ботаҷрибаҳо)','Режим программы':'Реҷаи барнома','Полный режим включён':'Реҷаи пурра фаъол шуд','Простой режим включён':'Реҷаи содда фаъол шуд','Показаны все функции.':'Ҳамаи имконот нишон дода шудаанд.',
+'Показано только самое нужное. В полном режиме есть приход по накладной, списание, инвентаризация, расходы и подробные отчёты.':'Танҳо чизҳои зарурӣ нишон дода шудаанд. Дар реҷаи пурра воридот аз рӯи борхат, хориҷкунӣ, барӯйхатгирӣ, хароҷот ва ҳисоботи муфассал ҳаст.',
+'Привезли товар? Отсканируйте его или найдите по названию — и укажите, сколько привезли.':'Мол оварданд? Онро скан кунед ё аз рӯи ном ёбед — ва нависед, ки чӣ қадар оварданд.','+ Новый товар, которого ещё нет':'+ Моли нав, ки ҳанӯз нест','Последние приёмы':'Қабулҳои охирин',
+'Цена закупки, срок, поставщик (необязательно)':'Нархи харид, мӯҳлат, таъминкунанда (ҳатмӣ нест)','За сколько купили':'Бо чанд харидед','Взяли в долг, ещё не заплатили':'Ба қарз гирифтем, ҳанӯз напардохтем','Принять на склад':'Ба анбор қабул кардан','Напишите, сколько привезли':'Нависед, ки чӣ қадар оварданд','Напишите, у кого взяли в долг':'Нависед, ки аз кӣ ба қарз гирифтед',
+'Осталось':'Монд','Как продаём':'Чӣ тавр мефурӯшем','поштучно (шт)':'донагӣ (дона)','на вес (кг)':'бо вазн (кг)','на литры (л)':'бо литр (л)','на метры (м)':'бо метр (м)','упаковками (уп)':'бо қуттӣ (қуттӣ)','Сколько есть сейчас':'Ҳозир чӣ қадар ҳаст','Можно оставить пустым':'Сканерро пахш кунед ё холӣ гузоред','Дополнительно':'Иловагӣ','необязательно':'ҳатмӣ нест',
+'Остаток в минусе: продали больше, чем было принято. Примите товар или исправьте остаток.':'Бақия манфӣ аст: аз қабулшуда зиёдтар фурӯхта шуд. Мол қабул кунед ё бақияро ислоҳ кунед.','Принять товар':'Қабули мол','Исправить ошибку':'Ислоҳи хато','Отменить или исправить продажу, приём, оплату':'Бекор ё ислоҳ кардани фурӯш, қабул, пардохт','Отчёт':'Ҳисобот','Сколько продали и заработали':'Чӣ қадар фурӯхтед ва фоида кардед','Подробный отчёт':'Ҳисоботи муфассал',
 'Оплата поставщику':'Пардохт ба таъминкунанда','Оплачено полностью':'Пурра пардохт шуд','В долг (не оплачено)':'Ба қарз (пардохт нашуд)','Частично':'Қисман','Сколько оплатили сейчас':'Ҳозир чӣ қадар пардохт шуд','Напишите, у кого взяли товар в долг':'Нависед, ки молро аз кӣ ба қарз гирифтед',
 '↩ Возврат':'↩ Бозгардонӣ','Найдите чек, по которому покупали товар, или оформите возврат без чека.':'Чекеро, ки бо он мол харида шуда буд, ёбед ё бе чек баргардонед.','Название товара или имя покупателя':'Номи мол ё номи харидор','Чека нет — вернуть без чека':'Чек нест — бе чек баргардонидан','Чек не найден':'Чек ёфт нашуд',
 'Возврат без чека':'Бозгардонӣ бе чек','Выберите товар, который вернули. Он вернётся на склад, а деньги выдадите покупателю.':'Моли баргардондашударо интихоб кунед. Он ба анбор бармегардад ва пулро ба харидор медиҳед.','Название или штрихкод':'Ном ё штрих-код','Цена за единицу':'Нархи як воҳид','Выберите товар':'Молро интихоб кунед','без чека':'бе чек','Без чека':'Бе чек',
@@ -935,10 +969,10 @@ const TG_EX={
 'Товар не найден':'Мол ёфт нашуд','Добавить товар':'Илова кардани мол','Товар с таким штрихкодом не найден':'Моли бо чунин штрих-код ёфт нашуд',
 'Включаю камеру…':'Камераро фаъол мекунам…','Наведите камеру на штрихкод':'Камераро ба штрих-код равона кунед','Наводите на штрихкоды по очереди — товары добавляются в чек':'Ба штрих-кодҳо навбат ба навбат равона кунед — мол ба чек илова мешавад','Или введите цифры штрихкода':'Ё рақамҳои штрих-кодро ворид кунед','Сфотографировать штрихкод':'Аксбардории штрих-код','Распознаю…':'Мешиносам…',
 'Камера недоступна. Разрешите доступ к камере в браузере, или сфотографируйте штрихкод, или введите цифры.':'Камера дастрас нест. Дар браузер ба камера иҷозат диҳед, ё штрих-кодро акс гиред, ё рақамҳоро ворид кунед.','Штрихкод не распознан. Сфотографируйте ближе и ровнее или введите цифры.':'Штрих-код шинохта нашуд. Наздиктар ва ростар акс гиред ё рақамҳоро ворид кунед.',
-'Фарход (пример)':'Фарҳод (намуна)','Мадина (пример)':'Мадина (намуна)','Сухроб (пример)':'Суҳроб (намуна)','Оптовая база (пример)':'Анбори яклухт (намуна)','Хлебозавод (пример)':'Заводи нон (намуна)','— выберите —':'— интихоб кунед —','Язык':'Забон','нужен PIN':'PIN лозим','Наценка':'Иловапулӣ','Списать:':'Хориҷ кардан:',
+'Фарход (пример)':'Фарҳод (намуна)','Мадина (пример)':'Мадина (намуна)','Сухроб (пример)':'Суҳроб (намуна)','Оптовая база (пример)':'Анбори яклухт (намуна)','Хлебозавод (пример)':'Заводи нон (намуна)','— выберите —':'— интихоб кунед —','Язык':'Забон','Принять:':'Қабул:','нужен PIN':'PIN лозим','Наценка':'Иловапулӣ','Списать:':'Хориҷ кардан:',
 };
 const TG_PH=[
-['Исправление чека от ','Ислоҳи чек аз '],['Долг поставщику: ','Қарз ба таъминкунанда: '],['Средний чек ','Чеки миёна '],['Исправление прихода от ','Ислоҳи воридот аз '],['. Измените товары и проведите заново.','. Молҳоро тағйир диҳед ва аз нав гузаронед.'],['. Измените строки и проведите заново.','. Сатрҳоро тағйир диҳед ва аз нав гузаронед.'],['Исправить: ','Ислоҳ: '],['Партия: ','Партия: '],
+['Исправление чека от ','Ислоҳи чек аз '],['Принять: ','Қабул: '],['теперь есть ','ҳозир ҳаст '],['Сейчас есть: ','Ҳозир ҳаст: '],['Принято: ','Қабул шуд: '],[' · теперь есть ',' · ҳозир ҳаст '],['Сколько привезли, ','Чӣ қадар оварданд, '],['Долг поставщику: ','Қарз ба таъминкунанда: '],['Средний чек ','Чеки миёна '],['Исправление прихода от ','Ислоҳи воридот аз '],['. Измените товары и проведите заново.','. Молҳоро тағйир диҳед ва аз нав гузаронед.'],['. Измените строки и проведите заново.','. Сатрҳоро тағйир диҳед ва аз нав гузаронед.'],['Исправить: ','Ислоҳ: '],['Партия: ','Партия: '],
 ['Взял в долг (оплатил ','Ба қарз гирифт (пардохт '],['Останется долг поставщику: ','Қарз ба таъминкунанда мемонад: '],['По этому чеку есть возвраты на ','Аз ин чек бозгардонӣ ҳаст ба маблағи '],['Нельзя списать больше остатка (','Аз бақия зиёд хориҷ кардан мумкин нест ('],['Этот штрихкод уже у товара «','Ин штрих-код аллакай дар моли «'],['Заменить данные копией (','Маълумотро бо нусха иваз кунем ('],
 ['партий истекают в течение недели','партия дар давоми ҳафта тамом мешавад'],['Поставщиков с долгом: ','Таъминкунандагон бо қарз: '],['Фактически на полке, ','Дар раф воқеан, '],['Сумма больше долга (','Маблағ аз қарз зиёд аст ('],['Цена закупки за ','Нархи харид барои '],['сейчас на складе ','ҳозир дар анбор '],['Проверено сегодня','Имрӯз санҷида шуд'],['Последняя копия: ','Нусхаи охирин: '],
 ['склад по закупке ','анбор бо нархи харид '],[' по закупочной цене',' бо нархи харид'],['Оплата принята: ','Пардохт қабул шуд: '],['Возврат оформлен: ','Бозгардонӣ сабт шуд: '],['Отменить продажу','Бекор кардани фурӯш'],['Отменить операцию','Бекор кардани амалиёт'],['Провести приход на ','Гузаронидани воридот ба маблағи '],
@@ -971,7 +1005,7 @@ const langChips=()=>`<div class="card"><div class="sub" style="margin-bottom:8px
 
 
 /* ================= первый запуск, политика, помощь ================= */
-const POLICY_V=1;const APP_V='1.3',APP_D='14.12.2026';
+const POLICY_V=1;const APP_V='2.0',APP_D='14.12.2026';
 const POL={
 ru:`<h3>Политика конфиденциальности и условия использования</h3><p class="sub">Программа «Учёт магазина» · версия политики 1 от 14.12.2026 · разработчик: Рахматов В. (Telegram: VaysRahmatov)</p>
 <h3>1. Какие данные есть в программе</h3><p>Только то, что вы вводите сами: товары, цены, остатки, продажи, приходы, расходы, долги, имена и телефоны покупателей и поставщиков.</p>
@@ -996,8 +1030,8 @@ tg:`<h3>Сиёсати махфият ва шартҳои истифода</h3><
 <h3>9. Тағйирот</h3><p>Агар сиёсат тағйир ёбад, барнома версияи навро нишон медиҳад ва аз нав тасдиқ мепурсад.</p>
 <p class="sub">© 2026 Раҳматов В. Ҳамаи ҳуқуқҳо ҳифз шудаанд. Нусхабардорӣ ва фурӯши барнома бе иҷозати муаллиф манъ аст.</p>`};
 const HELP={
-ru:`<ol class="steps"><li><b>Добавьте товары</b>Раздел «Приход»: сканируйте товар из накладной, укажите количество и цены. Или «Товары» → «+».</li><li><b>Продавайте</b>«Касса»: сканируйте товар или нажмите быструю кнопку → «Оплата» → «Провести продажу».</li><li><b>В долг</b>При оплате выберите «В долг» и покупателя. Когда он заплатит — «Долги» → покупатель → «Принять».</li><li><b>Ошиблись?</b>«Ещё» → «История» → нажмите на операцию → «Исправить» или «Отменить».</li><li><b>Вечером</b>«Ещё» → «Отчёты» → «Сегодня»: сколько продали, заработали и сколько наличных должно быть в кассе.</li><li><b>Раз в неделю</b>«Настройки» → «Скачать файл копии» → отправьте себе в Telegram. Так данные не пропадут.</li></ol>`,
-tg:`<ol class="steps"><li><b>Мол илова кунед</b>Бахши «Воридот»: молро аз борхат скан кунед, миқдор ва нархро нишон диҳед. Ё «Молҳо» → «+».</li><li><b>Фурӯшед</b>«Касса»: молро скан кунед ё тугмаи зудро пахш кунед → «Пардохт» → «Гузаронидани фурӯш».</li><li><b>Ба қарз</b>Ҳангоми пардохт «Ба қарз» ва харидорро интихоб кунед. Вақте ки пардохт кард — «Қарзҳо» → харидор → «Қабул».</li><li><b>Хато кардед?</b>«Дигар» → «Таърих» → амалиётро пахш кунед → «Ислоҳ кардан» ё «Бекор кардан».</li><li><b>Бегоҳ</b>«Дигар» → «Ҳисобот» → «Имрӯз»: чӣ қадар фурӯхтед, фоида ва чӣ қадар пули нақд бояд дар касса бошад.</li><li><b>Ҳафтае як бор</b>«Танзимот» → «Файли нусхаро гирифтан» → ба Telegram фиристед. Ҳамин тавр маълумот гум намешавад.</li></ol>`};
+ru:`<ol class="steps"><li><b>Примите товар</b>«Приём»: отсканируйте товар или найдите по названию, напишите сколько привезли. Нового товара нет в списке — «+ Новый товар».</li><li><b>Продавайте</b>«Продажа»: сканируйте товар или нажмите быструю кнопку → «Оплата» → «Провести продажу».</li><li><b>В долг</b>При оплате выберите «В долг» и покупателя. Когда он заплатит — «Долги» → покупатель → «Принять».</li><li><b>Ошиблись?</b>«Ещё» → «Исправить ошибку» → нажмите на операцию → «Исправить» или «Отменить».</li><li><b>Вечером</b>«Ещё» → «Отчёт» → «Сегодня»: сколько продали, заработали и сколько наличных должно быть в кассе.</li><li><b>Раз в неделю</b>«Настройки» → «Скачать файл копии» → отправьте себе в Telegram. Так данные не пропадут.</li></ol>`,
+tg:`<ol class="steps"><li><b>Мол қабул кунед</b>«Қабул»: молро скан кунед ё аз рӯи ном ёбед, нависед чӣ қадар оварданд. Агар моли нав бошад — «+ Моли нав».</li><li><b>Фурӯшед</b>«Фурӯш»: молро скан кунед ё тугмаи зудро пахш кунед → «Пардохт» → «Гузаронидани фурӯш».</li><li><b>Ба қарз</b>Ҳангоми пардохт «Ба қарз» ва харидорро интихоб кунед. Вақте ки пардохт кард — «Қарзҳо» → харидор → «Қабул».</li><li><b>Хато кардед?</b>«Дигар» → «Ислоҳи хато» → амалиётро пахш кунед → «Ислоҳ кардан» ё «Бекор кардан».</li><li><b>Бегоҳ</b>«Дигар» → «Ҳисобот» → «Имрӯз»: чӣ қадар фурӯхтед, фоида ва чӣ қадар пули нақд бояд дар касса бошад.</li><li><b>Ҳафтае як бор</b>«Танзимот» → «Файли нусхаро гирифтан» → ба Telegram фиристед. Ҳамин тавр маълумот гум намешавад.</li></ol>`};
 const L2=(ru,tj)=>tg()?tj:ru;
 const LOGO=`<div class="logo">${ico('cart')}</div>`;
 let obStep=0;
@@ -1070,7 +1104,7 @@ document.addEventListener('keydown',e=>{const t=e.target;
   if(e.key==='Enter'){if(kb.length>=4)onCode(kb);kb='';return}
   if(e.key.length===1)kb+=e.key});
 
-$('#nav').innerHTML=[['pos','Касса','cart'],['in','Приход','box'],['prod','Товары','list'],['debt','Долги','users'],['more','Ещё','more']].map(([k,l,i])=>`<button data-a="tab" data-id="${k}">${ico(i)}<span>${l}</span>${k==='more'?'<span class="badge" id="bdg" hidden></span>':''}</button>`).join('');
+$('#nav').innerHTML=[['pos','Продажа','cart'],['in','Приём','box'],['prod','Товары','list'],['debt','Долги','users'],['more','Ещё','more']].map(([k,l,i])=>`<button data-a="tab" data-id="${k}">${ico(i)}<span>${l}</span>${k==='more'?'<span class="badge" id="bdg" hidden></span>':''}</button>`).join('');
 (async()=>{await load();if(!S.lang)S.lang=/^tg/i.test(navigator.language||'')?'tg':'ru';render();applyLang();if(needOnb())showOnb();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
   try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;let done=false;
@@ -1080,7 +1114,7 @@ window.addEventListener('error',()=>{try{flush()}catch(e){}toast('Произош
 window.addEventListener('unhandledrejection',()=>{try{flush()}catch(e){}});
 try{if(window.top===window){const bc=new BroadcastChannel('shop-uchet');bc.onmessage=e=>{if(e.data==='hi')bc.postMessage('here');if(e.data==='here'||e.data==='hi'){if(!otherTab){otherTab=true;render()}}};bc.postMessage('hi')}}catch(e){}
 /* для автотестов */
-window.__shop={skipOnb(){S.policyV=POLICY_V;S.obLang=1;S.camOk=1;flush();finishOnb()},get S(){return S},consume,addBatch,restore,unload,voidOp,custBal,supBal,stats,bsum};
+window.__shop={ACT,invSheet,woSheet,custSheet,canVoid,live,P,get cart(){return S.cart},skipOnb(){S.policyV=POLICY_V;S.obLang=1;S.camOk=1;flush();finishOnb()},get S(){return S},consume,addBatch,restore,unload,voidOp,custBal,supBal,stats,bsum};
 }
 </script>
 </body>
